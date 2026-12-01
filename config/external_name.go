@@ -56,13 +56,14 @@ var ExternalNameConfigs = map[string]config.ExternalName{
 }
 
 // ExternalNameConfigurations applies all external name configs listed in the
-// table ExternalNameConfigs and sets the version of those resources to v1beta1
-// assuming they will be tested.
+// table ExternalNameConfigs, and makes sure the external name of every
+// resource is saved once it is known (see persistExternalName).
 func ExternalNameConfigurations() config.ResourceOption {
 	return func(r *config.Resource) {
 		if e, ok := ExternalNameConfigs[r.Name]; ok {
 			r.ExternalName = e
 		}
+		r.InitializerFns = append(r.InitializerFns, persistExternalName)
 	}
 }
 

@@ -4,13 +4,15 @@
 PROJECT_NAME ?= crossplane-provider-castai
 PROJECT_REPO ?= github.com/crossplane-contrib/$(PROJECT_NAME)
 
+# The CAST AI Terraform provider is compiled into the provider binary, see
+# go.mod.tfprovider below. The Terraform CLI is used only by `make generate`,
+# to dump the provider schema. The image ships neither of them as a binary.
 export TERRAFORM_VERSION ?= 1.5.7
 
 export TERRAFORM_PROVIDER_SOURCE ?= castai/castai
 export TERRAFORM_PROVIDER_REPO ?= https://github.com/castai/terraform-provider-castai
 export TERRAFORM_PROVIDER_VERSION ?= 9.22.0
-export TERRAFORM_PROVIDER_DOWNLOAD_NAME ?= terraform-provider-castai
-export TERRAFORM_NATIVE_PROVIDER_BINARY ?= terraform-provider-castai_v9.22.0
+export TERRAFORM_PROVIDER_GO_MODULE ?= github.com/castai/terraform-provider-castai
 export TERRAFORM_DOCS_PATH ?= docs/resources
 
 
@@ -46,7 +48,8 @@ GOLANGCILINT_VERSION ?= 2.12.2
 GO_REQUIRED_VERSION ?= 1.20
 GO_STATIC_PACKAGES = $(GO_PROJECT)/cmd/provider $(GO_PROJECT)/cmd/generator
 GO_LDFLAGS += -X $(GO_PROJECT)/internal/version.Version=$(VERSION)
-GO_SUBDIRS += cmd internal apis
+GO_LDFLAGS += -X $(GO_PROJECT)/internal/version.TerraformProviderVersion=$(TERRAFORM_PROVIDER_VERSION)
+GO_SUBDIRS += cmd internal apis config
 -include build/makelib/golang.mk
 
 # ====================================================================================
@@ -127,12 +130,27 @@ pull-docs:
 	fi
 	@git -C "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" sparse-checkout set "$(TERRAFORM_DOCS_PATH)"
 
-generate.init: $(TERRAFORM_PROVIDER_SCHEMA) pull-docs
-	@$(INFO) transforming nested_type attributes for upjet v1 compatibility
+# The CAST AI Terraform provider's module path has no /v9 suffix, so Go cannot
+# select a release by its tag and go.mod pins the commit the tag points to.
+# This keeps that pin in step with TERRAFORM_PROVIDER_VERSION, so bumping the
+# variable and running `make generate` is all a provider bump takes.
+go.mod.tfprovider:
+	@$(INFO) pinning $(TERRAFORM_PROVIDER_GO_MODULE) to v$(TERRAFORM_PROVIDER_VERSION)
+	@commit=$$(git ls-remote "$(TERRAFORM_PROVIDER_REPO)" "refs/tags/v$(TERRAFORM_PROVIDER_VERSION)" "refs/tags/v$(TERRAFORM_PROVIDER_VERSION)^{}" | tail -n 1 | cut -f 1); \
+	if [ -z "$$commit" ]; then \
+		echo "cannot find the tag v$(TERRAFORM_PROVIDER_VERSION) in $(TERRAFORM_PROVIDER_REPO)"; exit 1; \
+	fi; \
+	if ! grep -q "$(TERRAFORM_PROVIDER_GO_MODULE) v.*-$$(echo $$commit | cut -c 1-12)$$" go.mod; then \
+		go get "$(TERRAFORM_PROVIDER_GO_MODULE)@$$commit" || exit 1; \
+	fi
+	@$(OK) pinning $(TERRAFORM_PROVIDER_GO_MODULE) to v$(TERRAFORM_PROVIDER_VERSION)
+
+generate.init: go.mod.tfprovider $(TERRAFORM_PROVIDER_SCHEMA) pull-docs
+	@$(INFO) transforming nested_type attributes into blocks
 	@python3 hack/transform-schema.py $(TERRAFORM_PROVIDER_SCHEMA)
 	@$(OK) schema transformation complete
 
-.PHONY: $(TERRAFORM_PROVIDER_SCHEMA) pull-docs
+.PHONY: $(TERRAFORM_PROVIDER_SCHEMA) pull-docs go.mod.tfprovider
 # ====================================================================================
 # Targets
 

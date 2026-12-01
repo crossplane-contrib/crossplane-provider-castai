@@ -66,8 +66,20 @@ make submodules
 
 Run code-generation pipeline:
 ```console
-go run cmd/generator/main.go "$PWD"
+make generate
 ```
+
+The [CAST AI Terraform provider](https://github.com/castai/terraform-provider-castai)
+is a Go dependency of this provider (see `go.mod`). It is compiled into the
+provider binary and Upjet calls its resource functions in process, so the
+provider image contains no Terraform CLI and no Terraform provider plugin. The
+Terraform CLI is only downloaded by `make generate`, to dump the provider
+schema into `config/schema.json`.
+
+Every resource is generated twice: as a cluster-scoped kind in the
+`castai.upbound.io` API group (`apis/cluster`, `config/cluster`) and as a
+namespaced kind in the `castai.m.upbound.io` API group (`apis/namespaced`,
+`config/namespaced`).
 
 Run against a Kubernetes cluster:
 
@@ -92,11 +104,10 @@ make build
 To regenerate the Crossplane provider against a new version of the
 [Terraform CAST AI provider](https://github.com/castai/terraform-provider-castai):
 
-1. **Update the version in the `Makefile`** — change the two version references:
+1. **Update the version in the `Makefile`**:
 
    ```makefile
-   export TERRAFORM_PROVIDER_VERSION ?= <NEW_VERSION>        # e.g. 8.39.2
-   export TERRAFORM_NATIVE_PROVIDER_BINARY ?= terraform-provider-castai_v<NEW_VERSION>
+   export TERRAFORM_PROVIDER_VERSION ?= <NEW_VERSION>        # e.g. 9.22.0
    ```
 
 2. **Initialize submodules** (first time only):
@@ -105,35 +116,35 @@ To regenerate the Crossplane provider against a new version of the
    make submodules
    ```
 
-3. **Generate the provider schema, pull docs, and transform the schema**:
-
-   ```console
-   make generate.init
-   ```
-
-   This downloads the Terraform provider binary, runs `terraform providers schema`
-   to produce `config/schema.json`, clones the upstream docs, and runs
-   `hack/transform-schema.py` to convert `nested_type` attributes for Upjet v1
-   compatibility.
-
-4. **Run the Upjet code-generation pipeline**:
-
-   ```console
-   go run cmd/generator/main.go "$PWD"
-   ```
-
-5. **Regenerate deepcopy helpers, CRDs, and other artifacts**:
+3. **Regenerate**:
 
    ```console
    make generate
    ```
 
-6. **If the new version introduces new Terraform resources**, you also need to:
-   - Add an external name entry in `config/external_name.go`.
-   - Create a resource config package under `config/<resource>/config.go`.
-   - Register the `Configure` function in `config/provider.go`.
+   This pins the `github.com/castai/terraform-provider-castai` Go module to
+   the commit of the new release tag (`make go.mod.tfprovider`), runs
+   `terraform providers schema` to produce `config/schema.json`, clones the
+   upstream docs, runs `hack/transform-schema.py`, and then runs the Upjet
+   code-generation pipeline and regenerates deepcopy helpers, CRDs, and other
+   artifacts for both scopes.
 
-7. **Build and verify**:
+   The module is pinned to a commit because its module path has no `/v9`
+   suffix, so Go cannot select the release by its tag.
+
+4. **If the new version introduces new Terraform resources**, you also need to:
+   - Add an external name entry in `config/external_name.go`.
+   - Create a resource config package under `config/cluster/<resource>/config.go`
+     and a copy under `config/namespaced/<resource>/config.go`. Reference types
+     point at `apis/cluster/...` in the first and `apis/namespaced/...` in the
+     second.
+   - Register both `Configure` functions in `config/provider.go`.
+   - If the resource is implemented with the Terraform Plugin Framework
+     upstream (it is listed in `Resources()` in `castai/provider_framework.go`
+     rather than in `ResourcesMap` in `castai/provider.go`), add it to
+     `frameworkResources` in `config/provider.go`.
+
+5. **Build and verify**:
 
    ```console
    go build ./...

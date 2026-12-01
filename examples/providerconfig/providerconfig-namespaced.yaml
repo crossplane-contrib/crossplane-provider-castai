@@ -1,0 +1,24 @@
+# Namespaced provider config for the namespaced resources in the
+# castai.m.upbound.io API group. Only resources in the same namespace can
+# reference it, with:
+#
+#   spec:
+#     providerConfigRef:
+#       kind: ProviderConfig
+#       name: default
+#
+# The credentials secret is always read from the namespace of the resource
+# that uses the config, so it has to live next to this ProviderConfig. The
+# namespace field of secretRef is required by the schema but not used.
+apiVersion: castai.m.upbound.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: default
+  namespace: default
+spec:
+  credentials:
+    source: Secret
+    secretRef:
+      name: castai-creds
+      namespace: default
+      key: credentials

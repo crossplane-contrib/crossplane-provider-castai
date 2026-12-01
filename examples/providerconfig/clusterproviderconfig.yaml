@@ -1,0 +1,14 @@
+# Cluster-scoped provider config for the namespaced resources in the
+# castai.m.upbound.io API group. A namespaced resource that does not set
+# spec.providerConfigRef uses the ClusterProviderConfig named "default".
+apiVersion: castai.m.upbound.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: default
+spec:
+  credentials:
+    source: Secret
+    secretRef:
+      name: castai-creds
+      namespace: upbound-system
+      key: credentials

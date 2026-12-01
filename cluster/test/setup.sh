@@ -11,7 +11,7 @@ ${KUBECTL} wait provider.pkg --all --for condition=Healthy --timeout 5m
 echo "Waiting for all pods to come online..."
 ${KUBECTL} -n upbound-system wait --for=condition=Available deployment --all --timeout=5m
 
-echo "Creating a default provider config..."
+echo "Creating the default provider configs..."
 cat <<EOF | ${KUBECTL} apply -f -
 apiVersion: castai.upbound.io/v1beta1
 kind: ProviderConfig
@@ -24,3 +24,16 @@ spec:
       name: provider-secret
       namespace: upbound-system
       key: credentials
+---
+apiVersion: castai.m.upbound.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: default
+spec:
+  credentials:
+    source: Secret
+    secretRef:
+      name: provider-secret
+      namespace: upbound-system
+      key: credentials
+EOF

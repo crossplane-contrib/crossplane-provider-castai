@@ -8,54 +8,51 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/crossplane/crossplane-runtime/pkg/resource"
+	"github.com/castai/terraform-provider-castai/castai"
+	"github.com/crossplane/crossplane-runtime/v2/pkg/resource"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	terraformsdk "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/pkg/errors"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/crossplane/upjet/pkg/terraform"
+	tjresource "github.com/crossplane/upjet/v2/pkg/resource"
+	"github.com/crossplane/upjet/v2/pkg/terraform"
 
-	"github.com/crossplane-contrib/crossplane-provider-castai/apis/v1beta1"
+	clusterv1beta1 "github.com/crossplane-contrib/crossplane-provider-castai/apis/cluster/v1beta1"
+	namespacedv1beta1 "github.com/crossplane-contrib/crossplane-provider-castai/apis/namespaced/v1beta1"
+	"github.com/crossplane-contrib/crossplane-provider-castai/config"
 )
 
 const (
 	// error messages
-	errNoProviderConfig     = "no providerConfigRef provided"
-	errGetProviderConfig    = "cannot get referenced ProviderConfig"
-	errTrackUsage           = "cannot track ProviderConfig usage"
-	errExtractCredentials   = "cannot extract credentials"
-	errUnmarshalCredentials = "cannot unmarshal castai credentials as JSON"
-	apiToken                = "api_token"
-	apiURL                  = "api_url"
+	errNoProviderConfig      = "no providerConfigRef provided"
+	errGetProviderConfig     = "cannot get referenced ProviderConfig"
+	errTrackUsage            = "cannot track ProviderConfig usage"
+	errResolveProviderConfig = "cannot resolve provider config"
+	errExtractCredentials    = "cannot extract credentials"
+	errUnmarshalCredentials  = "cannot unmarshal castai credentials as JSON"
+	errConfigureProvider     = "cannot configure the CAST AI Terraform provider"
+	errNotTerraformed        = "managed resource is not a Terraformed resource"
+	apiToken                 = "api_token"
+	apiURL                   = "api_url"
 )
 
-// TerraformSetupBuilder builds Terraform a terraform.SetupFn function which
-// returns Terraform provider setup configuration
-func TerraformSetupBuilder(version, providerSource, providerVersion string) terraform.SetupFn {
+// TerraformSetupBuilder builds a terraform.SetupFn that configures the CAST AI
+// Terraform provider compiled into this binary. Neither the Terraform CLI nor
+// a provider plugin process is involved: Upjet calls the provider's resource
+// functions in process with the setup returned here. tfProviderVersion is the
+// CAST AI Terraform provider release reported in the API user agent.
+func TerraformSetupBuilder(tfProviderVersion string) terraform.SetupFn {
 	return func(ctx context.Context, client client.Client, mg resource.Managed) (terraform.Setup, error) {
-		ps := terraform.Setup{
-			Version: version,
-			Requirement: terraform.ProviderRequirement{
-				Source:  providerSource,
-				Version: providerVersion,
-			},
+		ps := terraform.Setup{}
+
+		pcSpec, err := resolveProviderConfig(ctx, client, mg)
+		if err != nil {
+			return ps, errors.Wrap(err, errResolveProviderConfig)
 		}
 
-		configRef := mg.GetProviderConfigReference()
-		if configRef == nil {
-			return ps, errors.New(errNoProviderConfig)
-		}
-		pc := &v1beta1.ProviderConfig{}
-		if err := client.Get(ctx, types.NamespacedName{Name: configRef.Name}, pc); err != nil {
-			return ps, errors.Wrap(err, errGetProviderConfig)
-		}
-
-		t := resource.NewProviderConfigUsageTracker(client, &v1beta1.ProviderConfigUsage{})
-		if err := t.Track(ctx, mg); err != nil {
-			return ps, errors.Wrap(err, errTrackUsage)
-		}
-
-		data, err := resource.CommonCredentialExtractor(ctx, pc.Spec.Credentials.Source, client, pc.Spec.Credentials.CommonCredentialSelectors)
+		data, err := resource.CommonCredentialExtractor(ctx, pcSpec.Credentials.Source, client, pcSpec.Credentials.CommonCredentialSelectors)
 		if err != nil {
 			return ps, errors.Wrap(err, errExtractCredentials)
 		}
@@ -75,6 +72,138 @@ func TerraformSetupBuilder(version, providerSource, providerVersion string) terr
 			ps.Configuration[apiURL] = v
 		}
 
-		return ps, nil
+		// The upstream provider validates the API token with an API call
+		// every time it is configured, so only the half of the provider that
+		// serves this resource is set up.
+		tr, ok := mg.(tjresource.Terraformed)
+		if !ok {
+			return ps, errors.New(errNotTerraformed)
+		}
+		if config.IsFrameworkResource(tr.GetTerraformResourceType()) {
+			// Resources built on the Terraform Plugin Framework: Upjet
+			// configures this provider instance with ps.Configuration every
+			// time it connects.
+			ps.FrameworkProvider = castai.NewFrameworkProvider(tfProviderVersion)
+			return ps, nil
+		}
+
+		// Resources built on the Terraform Plugin SDK v2: Upjet expects the
+		// provider meta (the CAST AI API clients) of a configured provider.
+		ps.Meta, err = configureSDKProvider(ctx, tfProviderVersion, ps.Configuration)
+		return ps, errors.Wrap(err, errConfigureProvider)
 	}
+}
+
+// configureSDKProvider configures an SDK v2 provider instance and returns its
+// meta. A new instance is configured on every call because the meta holds API
+// clients bound to the credentials of one ProviderConfig, and a provider
+// instance keeps a single meta.
+func configureSDKProvider(ctx context.Context, tfProviderVersion string, cfg map[string]any) (any, error) {
+	p := castai.Provider(tfProviderVersion)
+	// The API clients outlive this call, so they must not be tied to the
+	// cancellation of the context of the reconcile that created them.
+	diags := p.Configure(context.WithoutCancel(ctx), terraformsdk.NewResourceConfigRaw(cfg))
+	if err := firstError(diags); err != nil {
+		return nil, err
+	}
+	return p.Meta(), nil
+}
+
+// firstError returns the first error diagnostic as an error, if there is one.
+func firstError(diags diag.Diagnostics) error {
+	for _, d := range diags {
+		if d.Severity != diag.Error {
+			continue
+		}
+		if d.Detail == "" {
+			return errors.New(d.Summary)
+		}
+		return errors.Errorf("%s: %s", d.Summary, d.Detail)
+	}
+	return nil
+}
+
+func toSharedPCSpec(pc *clusterv1beta1.ProviderConfig) (*namespacedv1beta1.ProviderConfigSpec, error) {
+	if pc == nil {
+		return nil, nil
+	}
+	data, err := json.Marshal(pc.Spec)
+	if err != nil {
+		return nil, err
+	}
+
+	var mSpec namespacedv1beta1.ProviderConfigSpec
+	err = json.Unmarshal(data, &mSpec)
+	return &mSpec, err
+}
+
+func resolveProviderConfig(ctx context.Context, crClient client.Client, mg resource.Managed) (*namespacedv1beta1.ProviderConfigSpec, error) {
+	switch managed := mg.(type) {
+	case resource.LegacyManaged: //nolint:staticcheck // cluster-scoped resources are still served
+		return resolveLegacy(ctx, crClient, managed)
+	case resource.ModernManaged:
+		return resolveModern(ctx, crClient, managed)
+	default:
+		return nil, errors.New("resource is not a managed resource")
+	}
+}
+
+func resolveLegacy(ctx context.Context, client client.Client, mg resource.LegacyManaged) (*namespacedv1beta1.ProviderConfigSpec, error) { //nolint:staticcheck // cluster-scoped resources are still served
+	configRef := mg.GetProviderConfigReference()
+	if configRef == nil {
+		return nil, errors.New(errNoProviderConfig)
+	}
+	pc := &clusterv1beta1.ProviderConfig{}
+	if err := client.Get(ctx, types.NamespacedName{Name: configRef.Name}, pc); err != nil {
+		return nil, errors.Wrap(err, errGetProviderConfig)
+	}
+
+	t := resource.NewLegacyProviderConfigUsageTracker(client, &clusterv1beta1.ProviderConfigUsage{})
+	if err := t.Track(ctx, mg); err != nil {
+		return nil, errors.Wrap(err, errTrackUsage)
+	}
+
+	return toSharedPCSpec(pc)
+}
+
+func resolveModern(ctx context.Context, crClient client.Client, mg resource.ModernManaged) (*namespacedv1beta1.ProviderConfigSpec, error) {
+	configRef := mg.GetProviderConfigReference()
+	if configRef == nil {
+		return nil, errors.New(errNoProviderConfig)
+	}
+
+	pcRuntimeObj, err := crClient.Scheme().New(namespacedv1beta1.SchemeGroupVersion.WithKind(configRef.Kind))
+	if err != nil {
+		return nil, errors.Wrap(err, "unknown GVK for ProviderConfig")
+	}
+	pcObj, ok := pcRuntimeObj.(client.Object)
+	if !ok {
+		// This indicates a programming error, types are not properly generated
+		return nil, errors.New("provider config type is not a client.Object")
+	}
+
+	// Namespace will be ignored if the PC is a cluster-scoped type
+	if err := crClient.Get(ctx, types.NamespacedName{Name: configRef.Name, Namespace: mg.GetNamespace()}, pcObj); err != nil {
+		return nil, errors.Wrap(err, errGetProviderConfig)
+	}
+
+	var pcSpec namespacedv1beta1.ProviderConfigSpec
+	switch pc := pcObj.(type) {
+	case *namespacedv1beta1.ProviderConfig:
+		pcSpec = pc.Spec
+		// A namespaced ProviderConfig may only read credentials from its own
+		// namespace, whatever its secret reference says.
+		if pcSpec.Credentials.SecretRef != nil {
+			pcSpec.Credentials.SecretRef.Namespace = mg.GetNamespace()
+		}
+	case *namespacedv1beta1.ClusterProviderConfig:
+		pcSpec = pc.Spec
+	default:
+		return nil, errors.New("unknown provider config type")
+	}
+	t := resource.NewProviderConfigUsageTracker(crClient, &namespacedv1beta1.ProviderConfigUsage{})
+	if err := t.Track(ctx, mg); err != nil {
+		return nil, errors.Wrap(err, errTrackUsage)
+	}
+	return &pcSpec, nil
 }

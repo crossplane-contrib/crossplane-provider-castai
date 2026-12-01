@@ -49,7 +49,10 @@ func rejectWriteOnlyCredentials(_ map[string]any, params map[string]any) error {
 			continue
 		}
 		for _, attr := range attrs {
-			if v, ok := b[attr]; ok && v != nil && v != "" {
+			// An empty value counts as set. Upjet resolves a secret reference
+			// whose secret or key does not exist yet to an empty string, and
+			// the upstream provider treats that as configured credentials.
+			if v, ok := b[attr]; ok && v != nil {
 				return errors.Errorf("write-only credentials are not supported, but %s.%s is set: use role or service account impersonation instead", block, attr)
 			}
 		}

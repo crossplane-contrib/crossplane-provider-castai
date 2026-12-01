@@ -13,8 +13,13 @@ func TestRejectWriteOnlyCredentials(t *testing.T) {
 		"AWSRole": {
 			params: map[string]any{blockAWS: map[string]any{"account_id": "123456789012", "role_arn": "arn:aws:iam::123456789012:role/castai"}},
 		},
-		"AWSEmptyWriteOnlyValues": {
-			params: map[string]any{blockAWS: map[string]any{"access_key_id_wo": nil, "secret_access_key_wo": ""}},
+		"AWSUnsetWriteOnlyValues": {
+			params: map[string]any{blockAWS: map[string]any{"access_key_id_wo": nil, "secret_access_key_wo": nil}},
+		},
+		"AWSSecretNotResolvedYet": {
+			// What Upjet passes when the referenced secret or key is missing.
+			params:  map[string]any{blockAWS: map[string]any{"access_key_id_wo": "", "secret_access_key_wo": ""}},
+			wantErr: true,
 		},
 		"AWSStaticKeys": {
 			params:  map[string]any{blockAWS: map[string]any{"access_key_id_wo": "AKIA", "secret_access_key_wo": "secret"}},

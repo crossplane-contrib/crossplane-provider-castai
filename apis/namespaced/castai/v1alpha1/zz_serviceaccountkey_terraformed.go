@@ -21,7 +21,7 @@ func (mg *ServiceAccountKey) GetTerraformResourceType() string {
 
 // GetConnectionDetailsMapping for this ServiceAccountKey
 func (tr *ServiceAccountKey) GetConnectionDetailsMapping() map[string]string {
-	return nil
+	return map[string]string{"token": "status.atProvider.token"}
 }
 
 // GetObservation of this ServiceAccountKey

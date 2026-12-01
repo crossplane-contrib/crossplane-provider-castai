@@ -7,6 +7,8 @@ package clients
 import (
 	"context"
 	"encoding/json"
+	"net/url"
+	"strings"
 
 	"github.com/castai/terraform-provider-castai/castai"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/resource"
@@ -36,7 +38,9 @@ const (
 	errConfigureProvider     = "cannot configure the CAST AI Terraform provider"
 	errNotTerraformed        = "managed resource is not a Terraformed resource"
 	errNamespacedSource      = "a namespaced ProviderConfig only supports the Secret credentials source"
-	errNamespacedNoToken     = "the credentials of a namespaced ProviderConfig must contain api_token"
+	errNamespacedNoToken     = "the credentials of a namespaced ProviderConfig must contain a non-empty api_token"
+	errNamespacedAPIURL      = "the api_url of a namespaced ProviderConfig must be an https URL on a cast.ai host"
+	castaiDomain             = "cast.ai"
 	apiToken                 = "api_token"
 	apiURL                   = "api_url"
 )
@@ -63,11 +67,10 @@ func TerraformSetupBuilder(tfProviderVersion string) terraform.SetupFn {
 		if err := json.Unmarshal(data, &creds); err != nil {
 			return ps, errors.Wrap(err, errUnmarshalCredentials)
 		}
-		// The upstream provider fills a missing token in from the provider
-		// pod's environment. A namespaced ProviderConfig is made by users of
-		// one namespace, so it must not get the token that way.
-		if _, ok := creds[apiToken]; !ok && usesNamespacedProviderConfig(mg) {
-			return ps, errors.New(errNamespacedNoToken)
+		if usesNamespacedProviderConfig(mg) {
+			if err := checkNamespacedCredentials(creds); err != nil {
+				return ps, err
+			}
 		}
 
 		// Set credentials in Terraform provider configuration.
@@ -142,6 +145,34 @@ func usesNamespacedProviderConfig(mg resource.Managed) bool {
 	}
 	ref := m.GetProviderConfigReference()
 	return ref != nil && ref.Kind == namespacedv1beta1.ProviderConfigKind
+}
+
+// checkNamespacedCredentials checks the credentials of a namespaced
+// ProviderConfig, which users of a single namespace control.
+//
+// The token must be their own: the upstream provider replaces a missing or
+// empty token with CASTAI_API_TOKEN from the provider pod's environment. The
+// API URL, when set, must be an https URL on a cast.ai host, so that neither
+// that token nor any secret the provider reads on the namespace's behalf is
+// sent to a server of the namespace's choosing. Without an API URL the
+// upstream provider uses CASTAI_API_URL from the provider pod, or the default.
+func checkNamespacedCredentials(creds map[string]string) error {
+	if strings.TrimSpace(creds[apiToken]) == "" {
+		return errors.New(errNamespacedNoToken)
+	}
+	raw := strings.TrimSpace(creds[apiURL])
+	if raw == "" {
+		return nil
+	}
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "https" || u.User != nil {
+		return errors.New(errNamespacedAPIURL)
+	}
+	host := strings.ToLower(u.Hostname())
+	if host != castaiDomain && !strings.HasSuffix(host, "."+castaiDomain) {
+		return errors.New(errNamespacedAPIURL)
+	}
+	return nil
 }
 
 func toSharedPCSpec(pc *clusterv1beta1.ProviderConfig) (*namespacedv1beta1.ProviderConfigSpec, error) {

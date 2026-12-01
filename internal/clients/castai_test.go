@@ -6,7 +6,6 @@ package clients
 
 import (
 	"context"
-	"strings"
 	"testing"
 
 	"github.com/crossplane/crossplane-runtime/v2/pkg/resource"
@@ -192,10 +191,19 @@ func TestResolveProviderConfig(t *testing.T) {
 	}
 }
 
-// A namespaced ProviderConfig whose secret has no api_token is refused, rather
-// than letting the upstream provider take CASTAI_API_TOKEN from the provider
-// pod's environment.
-func TestNamespacedProviderConfigNeedsItsOwnToken(t *testing.T) {
+func namespacedEdgeLocation(pcKind, pcName string) *namespacedv1alpha1.EdgeLocation {
+	mr := &namespacedv1alpha1.EdgeLocation{ObjectMeta: metav1.ObjectMeta{Name: "el", Namespace: teamA, UID: types.UID("el-uid")}}
+	mr.Spec.ProviderConfigReference = &xpv2.ProviderConfigReference{Kind: pcKind, Name: pcName}
+	return mr
+}
+
+// The credentials of a namespaced ProviderConfig must bring their own token
+// and may only point at CAST AI. Otherwise the upstream provider takes the
+// token from CASTAI_API_TOKEN in the provider pod's environment, and the
+// token or the secrets a resource references could be sent to any server.
+// EdgeLocation is built on the Plugin Framework, so accepted credentials are
+// not sent anywhere by this test.
+func TestNamespacedProviderConfigCredentials(t *testing.T) {
 	t.Setenv("CASTAI_API_TOKEN", "token-of-the-provider-pod")
 
 	scheme := runtime.NewScheme()
@@ -204,18 +212,71 @@ func TestNamespacedProviderConfigNeedsItsOwnToken(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	pc := &namespacedv1beta1.ProviderConfig{
-		ObjectMeta: metav1.ObjectMeta{Name: "own", Namespace: teamA},
-		Spec:       namespacedv1beta1.ProviderConfigSpec{Credentials: credentials(teamA)},
+	clusterScopedGet := interceptor.Funcs{
+		Get: func(ctx context.Context, c client.WithWatch, key client.ObjectKey, obj client.Object, opts ...client.GetOption) error {
+			if _, ok := obj.(*namespacedv1beta1.ClusterProviderConfig); ok {
+				key.Namespace = ""
+			}
+			return c.Get(ctx, key, obj, opts...)
+		},
 	}
-	secret := &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{Name: "castai-creds", Namespace: teamA},
-		Data:       map[string][]byte{"credentials": []byte(`{"api_url":"https://castai.example.invalid"}`)},
-	}
-	kube := fake.NewClientBuilder().WithScheme(scheme).WithObjects(pc, secret).Build()
 
-	_, err := TerraformSetupBuilder("test")(context.Background(), kube, namespacedResource("ProviderConfig", "own"))
-	if err == nil || !strings.Contains(err.Error(), errNamespacedNoToken) {
-		t.Fatalf("TerraformSetupBuilder(...): want error %q, got %v", errNamespacedNoToken, err)
+	cases := map[string]struct {
+		pcKind  string
+		creds   string
+		wantErr string
+	}{
+		"MissingToken":       {creds: `{"api_url":"https://api.cast.ai"}`, wantErr: errNamespacedNoToken},
+		"EmptyToken":         {creds: `{"api_token":"","api_url":"https://api.cast.ai"}`, wantErr: errNamespacedNoToken},
+		"BlankToken":         {creds: `{"api_token":"  "}`, wantErr: errNamespacedNoToken},
+		"PlainHTTP":          {creds: `{"api_token":"own","api_url":"http://api.cast.ai"}`, wantErr: errNamespacedAPIURL},
+		"OtherHost":          {creds: `{"api_token":"own","api_url":"https://castai.example.com"}`, wantErr: errNamespacedAPIURL},
+		"LookalikeHost":      {creds: `{"api_token":"own","api_url":"https://api.cast.ai.example.com"}`, wantErr: errNamespacedAPIURL},
+		"SuffixWithoutDot":   {creds: `{"api_token":"own","api_url":"https://evilcast.ai"}`, wantErr: errNamespacedAPIURL},
+		"UserinfoHost":       {creds: `{"api_token":"own","api_url":"https://api.cast.ai@example.com"}`, wantErr: errNamespacedAPIURL},
+		"OwnTokenDefaultURL": {creds: `{"api_token":"own"}`},
+		"OwnTokenCastAIURL":  {creds: `{"api_token":"own","api_url":"https://api.cast.ai"}`},
+		"OwnTokenRegionURL":  {creds: `{"api_token":"own","api_url":"https://api.eu.cast.ai/"}`},
+		"ClusterProviderConfigIsTheAdministratorsChoice": {
+			pcKind: "ClusterProviderConfig",
+			creds:  `{"api_url":"http://castai.internal.example.com"}`,
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			kind, secretNS := "ProviderConfig", teamA
+			if tc.pcKind != "" {
+				kind, secretNS = tc.pcKind, "upbound-system"
+			}
+			var pc client.Object = &namespacedv1beta1.ProviderConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: "own", Namespace: teamA},
+				Spec:       namespacedv1beta1.ProviderConfigSpec{Credentials: credentials(teamA)},
+			}
+			if kind == "ClusterProviderConfig" {
+				pc = &namespacedv1beta1.ClusterProviderConfig{
+					ObjectMeta: metav1.ObjectMeta{Name: "own"},
+					Spec:       namespacedv1beta1.ProviderConfigSpec{Credentials: credentials(secretNS)},
+				}
+			}
+			secret := &corev1.Secret{
+				ObjectMeta: metav1.ObjectMeta{Name: "castai-creds", Namespace: secretNS},
+				Data:       map[string][]byte{"credentials": []byte(tc.creds)},
+			}
+			kube := fake.NewClientBuilder().WithScheme(scheme).WithInterceptorFuncs(clusterScopedGet).WithObjects(pc, secret).Build()
+
+			ps, err := TerraformSetupBuilder("test")(context.Background(), kube, namespacedEdgeLocation(kind, "own"))
+			if tc.wantErr != "" {
+				if err == nil || err.Error() != tc.wantErr {
+					t.Fatalf("TerraformSetupBuilder(...): want error %q, got %v", tc.wantErr, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("TerraformSetupBuilder(...): unexpected error: %v", err)
+			}
+			if ps.FrameworkProvider == nil {
+				t.Errorf("TerraformSetupBuilder(...): no framework provider for a Plugin Framework kind")
+			}
+		})
 	}
 }

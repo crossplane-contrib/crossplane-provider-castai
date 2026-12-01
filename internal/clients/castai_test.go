@@ -6,13 +6,16 @@ package clients
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 	xpv2 "github.com/crossplane/crossplane/apis/v2/core/v2"
+	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
+	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
@@ -81,6 +84,21 @@ func TestResolveProviderConfig(t *testing.T) {
 		Spec:       namespacedv1beta1.ProviderConfigSpec{Credentials: credentials("team-b")},
 	}
 
+	// A namespaced ProviderConfig that reads the provider pod's environment.
+	envPC := &namespacedv1beta1.ProviderConfig{
+		ObjectMeta: metav1.ObjectMeta{Name: "env", Namespace: teamA},
+		Spec: namespacedv1beta1.ProviderConfigSpec{Credentials: namespacedv1beta1.ProviderCredentials{
+			Source:                    xpv2.CredentialsSourceEnvironment,
+			CommonCredentialSelectors: xpv2.CommonCredentialSelectors{Env: &xpv2.EnvSelector{Name: "CASTAI_CREDENTIALS"}},
+		}},
+	}
+	// The same through a ClusterProviderConfig, which only an administrator
+	// can create.
+	envClusterPC := &namespacedv1beta1.ClusterProviderConfig{
+		ObjectMeta: metav1.ObjectMeta{Name: "env"},
+		Spec:       envPC.Spec,
+	}
+
 	legacyMR := &clusterv1alpha1.NodeTemplate{ObjectMeta: metav1.ObjectMeta{Name: "mr", UID: types.UID("legacy-mr-uid")}}
 	legacyMR.Spec.ProviderConfigReference = &xpv2.Reference{Name: "legacy"}
 
@@ -116,6 +134,15 @@ func TestResolveProviderConfig(t *testing.T) {
 			}(),
 			wantErr: true,
 		},
+		"NamespacedProviderConfigCannotReadProviderPodEnvironment": {
+			mg:      namespacedResource("ProviderConfig", "env"),
+			wantErr: true,
+		},
+		"ClusterProviderConfigMayReadProviderPodEnvironment": {
+			mg:             namespacedResource("ClusterProviderConfig", "env"),
+			usages:         &namespacedv1beta1.ProviderConfigUsageList{},
+			usageNamespace: teamA,
+		},
 		"UnknownProviderConfigKind": {
 			mg:      namespacedResource("NodeTemplate", "own"),
 			wantErr: true,
@@ -128,7 +155,7 @@ func TestResolveProviderConfig(t *testing.T) {
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			kube := fake.NewClientBuilder().WithScheme(scheme).WithInterceptorFuncs(clusterScopedGet).WithObjects(legacyPC, clusterPC, namespacedPC).Build()
+			kube := fake.NewClientBuilder().WithScheme(scheme).WithInterceptorFuncs(clusterScopedGet).WithObjects(legacyPC, clusterPC, namespacedPC, envPC, envClusterPC).Build()
 
 			spec, err := resolveProviderConfig(context.Background(), kube, tc.mg)
 			if tc.wantErr {
@@ -140,7 +167,11 @@ func TestResolveProviderConfig(t *testing.T) {
 			if err != nil {
 				t.Fatalf("resolveProviderConfig(...): unexpected error: %v", err)
 			}
-			if got := spec.Credentials.SecretRef.Namespace; got != tc.wantSecretNamespace {
+			if spec.Credentials.SecretRef == nil {
+				if tc.wantSecretNamespace != "" {
+					t.Fatalf("want a secret reference in namespace %q, got none", tc.wantSecretNamespace)
+				}
+			} else if got := spec.Credentials.SecretRef.Namespace; got != tc.wantSecretNamespace {
 				t.Errorf("secret namespace: want %q, got %q", tc.wantSecretNamespace, got)
 			}
 
@@ -158,5 +189,33 @@ func TestResolveProviderConfig(t *testing.T) {
 				t.Errorf("want 1 ProviderConfigUsage tracking the resource, got %d", n)
 			}
 		})
+	}
+}
+
+// A namespaced ProviderConfig whose secret has no api_token is refused, rather
+// than letting the upstream provider take CASTAI_API_TOKEN from the provider
+// pod's environment.
+func TestNamespacedProviderConfigNeedsItsOwnToken(t *testing.T) {
+	t.Setenv("CASTAI_API_TOKEN", "token-of-the-provider-pod")
+
+	scheme := runtime.NewScheme()
+	for _, add := range []func(*runtime.Scheme) error{clientgoscheme.AddToScheme, apiscluster.AddToScheme, apisnamespaced.AddToScheme} {
+		if err := add(scheme); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pc := &namespacedv1beta1.ProviderConfig{
+		ObjectMeta: metav1.ObjectMeta{Name: "own", Namespace: teamA},
+		Spec:       namespacedv1beta1.ProviderConfigSpec{Credentials: credentials(teamA)},
+	}
+	secret := &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{Name: "castai-creds", Namespace: teamA},
+		Data:       map[string][]byte{"credentials": []byte(`{"api_url":"https://castai.example.invalid"}`)},
+	}
+	kube := fake.NewClientBuilder().WithScheme(scheme).WithObjects(pc, secret).Build()
+
+	_, err := TerraformSetupBuilder("test")(context.Background(), kube, namespacedResource("ProviderConfig", "own"))
+	if err == nil || !strings.Contains(err.Error(), errNamespacedNoToken) {
+		t.Fatalf("TerraformSetupBuilder(...): want error %q, got %v", errNamespacedNoToken, err)
 	}
 }

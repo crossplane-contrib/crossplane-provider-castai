@@ -110,10 +110,13 @@ func main() {
 	// managed resources are reconciled in process with the same setup for both
 	// scopes. There is no Terraform CLI and no workspace store.
 	setupFn := clients.TerraformSetupBuilder(version.TerraformProviderVersion)
+	// One limiter for both scopes, so --max-reconcile-rate caps the provider
+	// as a whole, as it did before namespaced resources existed.
+	rateLimiter := ratelimiter.NewGlobal(*maxReconcileRate)
 	options := func() xpcontroller.Options {
 		return xpcontroller.Options{
 			Logger:                  log,
-			GlobalRateLimiter:       ratelimiter.NewGlobal(*maxReconcileRate),
+			GlobalRateLimiter:       rateLimiter,
 			PollInterval:            1 * time.Minute,
 			MaxConcurrentReconciles: 1,
 			Features:                &feature.Flags{},

@@ -10,6 +10,10 @@
 # The credentials secret is always read from the namespace of the resource
 # that uses the config, so it has to live next to this ProviderConfig. The
 # namespace field of secretRef is required by the schema but not used.
+#
+# Only the Secret source is accepted, and the secret must contain api_token,
+# for example {"api_token": "<key>", "api_url": "https://api.cast.ai"}. The
+# provider does not fall back to the provider pod's environment here.
 apiVersion: castai.m.upbound.io/v1beta1
 kind: ProviderConfig
 metadata:

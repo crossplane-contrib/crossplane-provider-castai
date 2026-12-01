@@ -10,6 +10,7 @@ import (
 
 	"github.com/castai/terraform-provider-castai/castai"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/resource"
+	xpv2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	terraformsdk "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/pkg/errors"
@@ -34,6 +35,8 @@ const (
 	errUnmarshalCredentials  = "cannot unmarshal castai credentials as JSON"
 	errConfigureProvider     = "cannot configure the CAST AI Terraform provider"
 	errNotTerraformed        = "managed resource is not a Terraformed resource"
+	errNamespacedSource      = "a namespaced ProviderConfig only supports the Secret credentials source"
+	errNamespacedNoToken     = "the credentials of a namespaced ProviderConfig must contain api_token"
 	apiToken                 = "api_token"
 	apiURL                   = "api_url"
 )
@@ -59,6 +62,12 @@ func TerraformSetupBuilder(tfProviderVersion string) terraform.SetupFn {
 		creds := map[string]string{}
 		if err := json.Unmarshal(data, &creds); err != nil {
 			return ps, errors.Wrap(err, errUnmarshalCredentials)
+		}
+		// The upstream provider fills a missing token in from the provider
+		// pod's environment. A namespaced ProviderConfig is made by users of
+		// one namespace, so it must not get the token that way.
+		if _, ok := creds[apiToken]; !ok && usesNamespacedProviderConfig(mg) {
+			return ps, errors.New(errNamespacedNoToken)
 		}
 
 		// Set credentials in Terraform provider configuration.
@@ -121,6 +130,18 @@ func firstError(diags diag.Diagnostics) error {
 		return errors.Errorf("%s: %s", d.Summary, d.Detail)
 	}
 	return nil
+}
+
+// usesNamespacedProviderConfig reports whether mg is configured by a
+// namespaced ProviderConfig, as opposed to a ClusterProviderConfig or a
+// cluster-scoped ProviderConfig.
+func usesNamespacedProviderConfig(mg resource.Managed) bool {
+	m, ok := mg.(resource.ModernManaged)
+	if !ok {
+		return false
+	}
+	ref := m.GetProviderConfigReference()
+	return ref != nil && ref.Kind == namespacedv1beta1.ProviderConfigKind
 }
 
 func toSharedPCSpec(pc *clusterv1beta1.ProviderConfig) (*namespacedv1beta1.ProviderConfigSpec, error) {
@@ -191,8 +212,12 @@ func resolveModern(ctx context.Context, crClient client.Client, mg resource.Mode
 	switch pc := pcObj.(type) {
 	case *namespacedv1beta1.ProviderConfig:
 		pcSpec = pc.Spec
-		// A namespaced ProviderConfig may only read credentials from its own
-		// namespace, whatever its secret reference says.
+		// A namespaced ProviderConfig may only read credentials from a
+		// secret in its own namespace, whatever its secret reference says.
+		// The other sources read the provider pod's environment or files.
+		if pcSpec.Credentials.Source != xpv2.CredentialsSourceSecret {
+			return nil, errors.New(errNamespacedSource)
+		}
 		if pcSpec.Credentials.SecretRef != nil {
 			pcSpec.Credentials.SecretRef.Namespace = mg.GetNamespace()
 		}

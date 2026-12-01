@@ -1,0 +1,1762 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: nodeconfigurations.castai.m.upbound.io
+spec:
+  group: castai.m.upbound.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - castai
+    kind: NodeConfiguration
+    listKind: NodeConfigurationList
+    plural: nodeconfigurations
+    singular: nodeconfiguration
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: NodeConfiguration is the Schema for the NodeConfigurations API.
+          Create node configuration for given cluster. Node configuration reference
+          https://docs.cast.ai/docs/node-configuration
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: NodeConfigurationSpec defines the desired state of NodeConfiguration
+            properties:
+              forProvider:
+                properties:
+                  aks:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        acceleratedNetworking:
+                          description: |-
+                            IOV accelerated networking on the node NIC. Allowed values: disabled (force off regardless of SKU capability). When omitted, the field is not sent to the API and the API default applies.
+                            Controls SR-IOV accelerated networking on the node NIC. Allowed values: `disabled` (force off regardless of SKU capability). When omitted, the field is not sent to the API and the API default applies.
+                          type: string
+                        aksImageFamily:
+                          description: |-
+                            linux,windows2019,windows2022,windows2025)
+                            Image OS Family to use when provisioning node in AKS. If both image and family are provided, the system will use provided image and provisioning logic for given family. If only image family is provided, the system will attempt to resolve the latest image from that family based on kubernetes version and node architecture. If image family is omitted, a default family (based on cloud provider) will be used. See Cast.ai documentation for details. Possible values: (ubuntu,ubuntu2204,ubuntu2404,azure-linux,windows2019,windows2022,windows2025)
+                          type: string
+                        applicationSecurityGroups:
+                          description: |-
+                            (List of String) Application security groups to be used for provisioned nodes
+                            Application security groups to be used for provisioned nodes
+                          items:
+                            type: string
+                          type: array
+                        enableEncryptionAtHost:
+                          description: |-
+                            us/azure/virtual-machines/disk-encryption#encryption-at-host---end-to-end-encryption-for-your-vm-data
+                            Whether to enable encryption at host for provisioned nodes. See https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption#encryption-at-host---end-to-end-encryption-for-your-vm-data
+                          type: boolean
+                        ephemeralOsDisk:
+                          description: |-
+                            (Block List, Max: 1) Ephemeral OS disk configuration for CAST provisioned nodes (see below for nested schema)
+                            Ephemeral OS disk configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              cache:
+                                description: |-
+                                  (String, Deprecated) Deprecated: this field has no effect. Ephemeral OS disks always use ReadOnly cache strategy
+                                  Deprecated: this field has no effect. Ephemeral OS disks always use ReadOnly cache strategy
+                                type: string
+                              placement:
+                                description: |-
+                                  (String) Placement of the ephemeral OS disk. One of: cacheDisk, resourceDisk, nvmeDisk
+                                  Placement of the ephemeral OS disk. One of: cacheDisk, resourceDisk, nvmeDisk
+                                type: string
+                            type: object
+                          type: array
+                        loadbalancers:
+                          description: |-
+                            (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
+                            Load balancer configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              id:
+                                description: |-
+                                  (String) The ID of this resource.
+                                  The full ID of the load balancer in azure.
+                                type: string
+                              ipBasedBackendPools:
+                                description: |-
+                                  (Block List) IP based backend pools configuration for CAST provisioned nodes (see below for nested schema)
+                                  IP based backend pools configuration for CAST provisioned nodes
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the ip based backend pool
+                                      type: string
+                                  type: object
+                                type: array
+                              name:
+                                description: |-
+                                  (String) Name of the node configuration. It must be unique within the cluster.
+                                  Name of load balancer
+                                type: string
+                              nicBasedBackendPools:
+                                description: |-
+                                  (Block List) NIC based backend pools configuration for CAST provisioned nodes. (see below for nested schema)
+                                  NIC based backend pools configuration for CAST provisioned nodes.
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the NIC based backend pool
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        maxPodsPerNode:
+                          description: |-
+                            (Number) Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 30
+                            Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 30
+                          type: number
+                        networkSecurityGroup:
+                          description: |-
+                            (String) Network security group to be used for provisioned nodes, if not provided default security group from castpool will be used
+                            Network security group to be used for provisioned nodes, if not provided default security group from `castpool` will be used
+                          type: string
+                        osDiskType:
+                          description: |-
+                            ssd, premium-ssd (ultra and premium-ssd-v2 are not supported for os disk)
+                            Type of managed os disk attached to the node. (See [disk types](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-types)). One of: standard, standard-ssd, premium-ssd (ultra and premium-ssd-v2 are not supported for os disk)
+                          type: string
+                        podSubnetId:
+                          description: |-
+                            (String) ID of pod subnet to be used for provisioned nodes.
+                            ID of pod subnet to be used for provisioned nodes.
+                          type: string
+                        publicIp:
+                          description: |-
+                            (Block List, Max: 1) Public IP configuration for CAST AI provisioned nodes (see below for nested schema)
+                            Public IP configuration for CAST AI provisioned nodes
+                          items:
+                            properties:
+                              idleTimeoutInMinutes:
+                                description: |-
+                                  (Number) Idle timeout in minutes for public IP
+                                  Idle timeout in minutes for public IP
+                                type: number
+                              publicIpPrefix:
+                                description: |-
+                                  (String) Public IP prefix to be used for provisioned nodes
+                                  Public IP prefix to be used for provisioned nodes
+                                type: string
+                              tags:
+                                additionalProperties:
+                                  type: string
+                                description: (Map of String) Tags to be added on cloud
+                                  instances for provisioned nodes
+                                type: object
+                                x-kubernetes-map-type: granular
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  clusterId:
+                    description: |-
+                      (String) CAST AI cluster id
+                      CAST AI cluster id
+                    type: string
+                  clusterIdRef:
+                    description: Reference to a EksClusterId in castai to populate
+                      clusterId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  clusterIdSelector:
+                    description: Selector for a EksClusterId in castai to populate
+                      clusterId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  containerRuntime:
+                    description: |-
+                      (String) Optional container runtime to be used by kubelet. Applicable for EKS only.  Supported values include: dockerd, containerd
+                      Optional container runtime to be used by kubelet. Applicable for EKS only.  Supported values include: `dockerd`, `containerd`
+                    type: string
+                  diskCpuRatio:
+                    description: |-
+                      (Number) Disk to CPU ratio. Sets the number of GiBs to be added for every CPU on the node. Defaults to 0
+                      Disk to CPU ratio. Sets the number of GiBs to be added for every CPU on the node. Defaults to 0
+                    type: number
+                  dockerConfig:
+                    description: |-
+                      (String) Optional docker daemon configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. Available values
+                      Optional docker daemon configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. [Available values](https://docs.docker.com/engine/reference/commandline/dockerd/#daemon-configuration-file)
+                    type: string
+                  drainTimeoutSec:
+                    description: |-
+                      (Number) Timeout in seconds for draining the node. Defaults to 0
+                      Timeout in seconds for draining the node. Defaults to 0
+                    type: number
+                  eks:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        dnsClusterIp:
+                          description: |-
+                            (String) IP address to use for DNS queries within the cluster
+                            IP address to use for DNS queries within the cluster
+                          type: string
+                        eksImageFamily:
+                          description: |-
+                            (String) Image OS Family to use when provisioning node in EKS. If both image and family are provided, the system will use provided image and provisioning logic for given family. If only image family is provided, the system will attempt to resolve the latest image from that family based on kubernetes version and node architecture. If image family is omitted, a default family (based on cloud provider) will be used. See Cast.ai documentation for details. Possible values: (al2,al2023,bottlerocket)
+                            Image OS Family to use when provisioning node in EKS. If both image and family are provided, the system will use provided image and provisioning logic for given family. If only image family is provided, the system will attempt to resolve the latest image from that family based on kubernetes version and node architecture. If image family is omitted, a default family (based on cloud provider) will be used. See Cast.ai documentation for details. Possible values: (al2,al2023,bottlerocket)
+                          type: string
+                        enaQueueCountPerInterface:
+                          description: |-
+                            (Number) Number of ENA queues per network interface.
+                            Number of ENA queues per network interface.
+                          type: number
+                        imdsHopLimit:
+                          description: |-
+                            (Number) Allow configure the IMDSv2 hop limit, the default is 2. Setting to 1 disables access to most pods except pods running on host network.
+                            Allow configure the IMDSv2 hop limit, the default is 2. Setting to 1 disables access to most pods except pods running on host network.
+                          type: number
+                        imdsV1:
+                          description: |-
+                            (Boolean) When the value is true both IMDSv1 and IMDSv2 are enabled. Setting the value to false disables permanently IMDSv1 and might affect legacy workloads running on the node created with this configuration. The default is true if the flag isn't provided
+                            When the value is true both IMDSv1 and IMDSv2 are enabled. Setting the value to false disables permanently IMDSv1 and might affect legacy workloads running on the node created with this configuration. The default is true if the flag isn't provided
+                          type: boolean
+                        instanceProfileArn:
+                          description: |-
+                            (String) Cluster's instance profile ARN used for CAST provisioned nodes
+                            Cluster's instance profile ARN used for CAST provisioned nodes
+                          type: string
+                        ipsPerPrefix:
+                          description: |-
+                            prefix-eni.html#ec2-prefix-basics
+                            Number of IPs per prefix to be used for calculating max pods. For IPv4 it should be 16. More info: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-prefix-eni.html#ec2-prefix-basics
+                          type: number
+                        keyPairId:
+                          description: |-
+                            (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
+                            AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
+                          type: string
+                        maxPodsPerNodeFormula:
+                          description: |-
+                            (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
+                            Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
+                          type: string
+                        nestedVirtualisation:
+                          description: |-
+                            (String) Controls EC2 nested virtualisation on provisioned nodes. Allowed values: enabled, disabled. When omitted, the field is not sent to the API and the API default (nested virtualisation off) applies.
+                            Controls EC2 nested virtualisation on provisioned nodes. Allowed values: `enabled`, `disabled`. When omitted, the field is not sent to the API and the API default (nested virtualisation off) applies.
+                          type: string
+                        nodeGroupArn:
+                          description: |-
+                            (String) Cluster's node group ARN used for CAST provisioned node pools. Required for hibernate/resume functionality
+                            Cluster's node group ARN used for CAST provisioned node pools. Required for hibernate/resume functionality
+                          type: string
+                        securityGroups:
+                          description: |-
+                            (List of String) Cluster's security groups configuration for CAST provisioned nodes
+                            Cluster's security groups configuration for CAST provisioned nodes
+                          items:
+                            type: string
+                          type: array
+                        targetGroup:
+                          description: |-
+                            (Block List) AWS target groups configuration for CAST provisioned nodes (see below for nested schema)
+                            AWS target groups configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              arn:
+                                description: |-
+                                  (String) AWS target group ARN for CAST provisioned nodes
+                                  AWS target group ARN for CAST provisioned nodes
+                                type: string
+                              port:
+                                description: |-
+                                  (Number) Port for AWS target group for CAST provisioned nodes
+                                  Port for AWS target group for CAST provisioned nodes
+                                type: number
+                            type: object
+                          type: array
+                        threadsPerCpu:
+                          description: |-
+                            (Number) Number of threads per core.
+                            Number of threads per core.
+                          type: number
+                        volumeIops:
+                          description: |-
+                            (Number) AWS EBS volume IOPS to be used for CAST provisioned nodes
+                            AWS EBS volume IOPS to be used for CAST provisioned nodes
+                          type: number
+                        volumeKmsKeyArn:
+                          description: |-
+                            (String) AWS KMS key ARN for encrypting EBS volume attached to the node
+                            AWS KMS key ARN for encrypting EBS volume attached to the node
+                          type: string
+                        volumeThroughput:
+                          description: |-
+                            (Number) AWS EBS volume throughput in MiB/s to be used for CAST provisioned nodes
+                            AWS EBS volume throughput in MiB/s to be used for CAST provisioned nodes
+                          type: number
+                        volumeType:
+                          description: |-
+                            (String) AWS EBS volume type to be used for CAST provisioned nodes. One of: gp3, gp2, io1, io2
+                            AWS EBS volume type to be used for CAST provisioned nodes. One of: gp3, gp2, io1, io2
+                          type: string
+                      type: object
+                    type: array
+                  gke:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        diskType:
+                          description: |-
+                            standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
+                            Type of boot disk attached to the node. (See [disk types](https://cloud.google.com/compute/docs/disks#pdspecs)). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
+                          type: string
+                        loadbalancers:
+                          description: |-
+                            (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
+                            Loadboalancer configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              targetBackendPools:
+                                description: |-
+                                  (Block List) Target backend pools configuration for CAST provisioned nodes (see below for nested schema)
+                                  Target backend pools configuration for CAST provisioned nodes
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the target group
+                                      type: string
+                                  type: object
+                                type: array
+                              unmanagedInstanceGroups:
+                                description: |-
+                                  (Block List) Unmanaged instance groups configuration for CAST provisioned nodes (see below for nested schema)
+                                  Unmanaged instance groups configuration for CAST provisioned nodes
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the instance group
+                                      type: string
+                                    zone:
+                                      description: |-
+                                        (String) Zone of the instance group
+                                        Zone of the instance group
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        maxPodsPerNode:
+                          description: |-
+                            (Number) Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 30
+                            Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 110
+                          type: number
+                        maxPodsPerNodeFormula:
+                          description: |-
+                            (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
+                            This is an advanced configuration field. In general, we recommend using max_pods_per_node instead.
+                            This field accepts a formula to calculate the maximum number of pods that can run on a node. This will affect the pod CIDR range that the node reserves. The following variables are available for use in the formula and will be bound to numeric values before evaluation:
+
+                            * NUM_CPU - Number of CPUs available on the node
+                            * NUM_RAM_GB - Amount of RAM in gigabytes available on the node.
+
+                            If you want the smallest value between 5 times the CPUs, 5 times the RAM, or a cap of 110, your formula would be math.least(110, 5 \* NUM_CPU, 5 \* NUM_RAM_GB).
+                            For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), and 110, then picks the smallest value: 40 pods.
+                          type: string
+                        networkTags:
+                          description: |-
+                            (List of String) Network tags to be added on a VM. (See network tags)
+                            Network tags to be added on a VM. (See [network tags](https://cloud.google.com/vpc/docs/add-remove-network-tags))
+                          items:
+                            type: string
+                          type: array
+                        onHostMaintenance:
+                          description: |-
+                            spot nodes, it is migrate.
+                            Maintenance behavior of the instances. If not set, the default value for spot nodes is terminate, and for non-spot nodes, it is migrate.
+                          type: string
+                        provisionedIops:
+                          description: |-
+                            balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 3000-160000. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                            Provisioned IOPS for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 3000-160000. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                          type: number
+                        provisionedThroughput:
+                          description: |-
+                            balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                            Provisioned throughput in MiB/s for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                          type: number
+                        secondaryBootDisks:
+                          description: |-
+                            (Block List) Secondary boot disks to be attached to provisioned nodes. Can be used to preload container images or arbitrary data on new nodes. (see below for nested schema)
+                            Secondary boot disks to be attached to provisioned nodes. Can be used to preload container images or arbitrary data on new nodes.
+                          items:
+                            properties:
+                              diskImage:
+                                description: |-
+                                  project shorthand global/images/NAME.
+                                  Image the disk is initialized from: a GKE image reference, projects/PROJECT/global/images/NAME or the same-project shorthand global/images/NAME.
+                                type: string
+                              mode:
+                                description: |-
+                                  arbitrary data disk: the kubelet exposes it via SECONDARY_BOOT_DATA_DISK. CONTAINER_IMAGE_CACHE - container image cache: the kubelet exposes it via SECONDARY_BOOT_DISKS and the cluster must have image streaming enabled.
+                                  Mode of the secondary boot disk. MODE_UNSPECIFIED (default) - arbitrary data disk: the kubelet exposes it via SECONDARY_BOOT_DATA_DISK. CONTAINER_IMAGE_CACHE - container image cache: the kubelet exposes it via SECONDARY_BOOT_DISKS and the cluster must have image streaming enabled.
+                                type: string
+                            type: object
+                          type: array
+                        secondaryIpRange:
+                          description: |-
+                            (Block List, Max: 1) Secondary IP range configuration for pods in GKE nodes (see below for nested schema)
+                            Secondary IP range configuration for pods in GKE nodes
+                          items:
+                            properties:
+                              rangeName:
+                                description: |-
+                                  (String) Name of the secondary IP range
+                                  Name of the secondary IP range
+                                type: string
+                            type: object
+                          type: array
+                        useEphemeralStorageLocalSsd:
+                          description: |-
+                            (Boolean) Use ephemeral storage local SSD. Defaults to false
+                            Use ephemeral storage local SSD. Defaults to false
+                          type: boolean
+                        zones:
+                          description: |-
+                            (List of String, Deprecated) List of preferred availability zones to choose from when provisioning new nodes.
+                            List of preferred availability zones to choose from when provisioning new nodes.
+                          items:
+                            type: string
+                          type: array
+                      type: object
+                    type: array
+                  image:
+                    description: |-
+                      (String) Image to be used while provisioning the node. If nothing is provided will be resolved to latest available image based on Image family, Kubernetes version and node architecture if possible. See Cast.ai documentation for details.
+                      Image to be used while provisioning the node. If nothing is provided will be resolved to latest available image based on Image family, Kubernetes version and node architecture if possible. See Cast.ai documentation for details.
+                    type: string
+                  initScript:
+                    description: |-
+                      (String) Init script to be run on your instance at launch. Should not contain any sensitive data. Value should be base64 encoded
+                      Init script to be run on your instance at launch. Should not contain any sensitive data. Value should be base64 encoded
+                    type: string
+                  kops:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        keyPairId:
+                          description: |-
+                            (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
+                            AWS key pair ID to be used for provisioned nodes. Has priority over sshPublicKey
+                          type: string
+                      type: object
+                    type: array
+                  kubeletConfig:
+                    description: |-
+                      (String) Optional kubelet configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. Available values
+                      Optional kubelet configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. [Available values](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/)
+                    type: string
+                  minDiskSize:
+                    description: |-
+                      (Number) Minimal disk size in GiB. Defaults to 100, min 30, max 65536
+                      Minimal disk size in GiB. Defaults to 100, min 30, max 65536
+                    type: number
+                  name:
+                    description: |-
+                      (String) Name of the node configuration. It must be unique within the cluster.
+                      Name of the node configuration. It must be unique within the cluster.
+                    type: string
+                  sshPublicKey:
+                    description: |-
+                      (String) SSH public key to be used for provisioned nodes
+                      SSH public key to be used for provisioned nodes
+                    type: string
+                  subnets:
+                    description: |-
+                      (List of String) Subnet ids to be used for provisioned nodes
+                      Subnet ids to be used for provisioned nodes
+                    items:
+                      type: string
+                    type: array
+                  tags:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      (Map of String) Tags to be added on cloud instances for provisioned nodes
+                      Tags to be added on cloud instances for provisioned nodes
+                    type: object
+                    x-kubernetes-map-type: granular
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  aks:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        acceleratedNetworking:
+                          description: |-
+                            IOV accelerated networking on the node NIC. Allowed values: disabled (force off regardless of SKU capability). When omitted, the field is not sent to the API and the API default applies.
+                            Controls SR-IOV accelerated networking on the node NIC. Allowed values: `disabled` (force off regardless of SKU capability). When omitted, the field is not sent to the API and the API default applies.
+                          type: string
+                        aksImageFamily:
+                          description: |-
+                            linux,windows2019,windows2022,windows2025)
+                            Image OS Family to use when provisioning node in AKS. If both image and family are provided, the system will use provided image and provisioning logic for given family. If only image family is provided, the system will attempt to resolve the latest image from that family based on kubernetes version and node architecture. If image family is omitted, a default family (based on cloud provider) will be used. See Cast.ai documentation for details. Possible values: (ubuntu,ubuntu2204,ubuntu2404,azure-linux,windows2019,windows2022,windows2025)
+                          type: string
+                        applicationSecurityGroups:
+                          description: |-
+                            (List of String) Application security groups to be used for provisioned nodes
+                            Application security groups to be used for provisioned nodes
+                          items:
+                            type: string
+                          type: array
+                        enableEncryptionAtHost:
+                          description: |-
+                            us/azure/virtual-machines/disk-encryption#encryption-at-host---end-to-end-encryption-for-your-vm-data
+                            Whether to enable encryption at host for provisioned nodes. See https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption#encryption-at-host---end-to-end-encryption-for-your-vm-data
+                          type: boolean
+                        ephemeralOsDisk:
+                          description: |-
+                            (Block List, Max: 1) Ephemeral OS disk configuration for CAST provisioned nodes (see below for nested schema)
+                            Ephemeral OS disk configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              cache:
+                                description: |-
+                                  (String, Deprecated) Deprecated: this field has no effect. Ephemeral OS disks always use ReadOnly cache strategy
+                                  Deprecated: this field has no effect. Ephemeral OS disks always use ReadOnly cache strategy
+                                type: string
+                              placement:
+                                description: |-
+                                  (String) Placement of the ephemeral OS disk. One of: cacheDisk, resourceDisk, nvmeDisk
+                                  Placement of the ephemeral OS disk. One of: cacheDisk, resourceDisk, nvmeDisk
+                                type: string
+                            type: object
+                          type: array
+                        loadbalancers:
+                          description: |-
+                            (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
+                            Load balancer configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              id:
+                                description: |-
+                                  (String) The ID of this resource.
+                                  The full ID of the load balancer in azure.
+                                type: string
+                              ipBasedBackendPools:
+                                description: |-
+                                  (Block List) IP based backend pools configuration for CAST provisioned nodes (see below for nested schema)
+                                  IP based backend pools configuration for CAST provisioned nodes
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the ip based backend pool
+                                      type: string
+                                  type: object
+                                type: array
+                              name:
+                                description: |-
+                                  (String) Name of the node configuration. It must be unique within the cluster.
+                                  Name of load balancer
+                                type: string
+                              nicBasedBackendPools:
+                                description: |-
+                                  (Block List) NIC based backend pools configuration for CAST provisioned nodes. (see below for nested schema)
+                                  NIC based backend pools configuration for CAST provisioned nodes.
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the NIC based backend pool
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        maxPodsPerNode:
+                          description: |-
+                            (Number) Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 30
+                            Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 30
+                          type: number
+                        networkSecurityGroup:
+                          description: |-
+                            (String) Network security group to be used for provisioned nodes, if not provided default security group from castpool will be used
+                            Network security group to be used for provisioned nodes, if not provided default security group from `castpool` will be used
+                          type: string
+                        osDiskType:
+                          description: |-
+                            ssd, premium-ssd (ultra and premium-ssd-v2 are not supported for os disk)
+                            Type of managed os disk attached to the node. (See [disk types](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-types)). One of: standard, standard-ssd, premium-ssd (ultra and premium-ssd-v2 are not supported for os disk)
+                          type: string
+                        podSubnetId:
+                          description: |-
+                            (String) ID of pod subnet to be used for provisioned nodes.
+                            ID of pod subnet to be used for provisioned nodes.
+                          type: string
+                        publicIp:
+                          description: |-
+                            (Block List, Max: 1) Public IP configuration for CAST AI provisioned nodes (see below for nested schema)
+                            Public IP configuration for CAST AI provisioned nodes
+                          items:
+                            properties:
+                              idleTimeoutInMinutes:
+                                description: |-
+                                  (Number) Idle timeout in minutes for public IP
+                                  Idle timeout in minutes for public IP
+                                type: number
+                              publicIpPrefix:
+                                description: |-
+                                  (String) Public IP prefix to be used for provisioned nodes
+                                  Public IP prefix to be used for provisioned nodes
+                                type: string
+                              tags:
+                                additionalProperties:
+                                  type: string
+                                description: (Map of String) Tags to be added on cloud
+                                  instances for provisioned nodes
+                                type: object
+                                x-kubernetes-map-type: granular
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  clusterId:
+                    description: |-
+                      (String) CAST AI cluster id
+                      CAST AI cluster id
+                    type: string
+                  clusterIdRef:
+                    description: Reference to a EksClusterId in castai to populate
+                      clusterId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      namespace:
+                        description: Namespace of the referenced object
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  clusterIdSelector:
+                    description: Selector for a EksClusterId in castai to populate
+                      clusterId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      namespace:
+                        description: Namespace for the selector
+                        type: string
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  containerRuntime:
+                    description: |-
+                      (String) Optional container runtime to be used by kubelet. Applicable for EKS only.  Supported values include: dockerd, containerd
+                      Optional container runtime to be used by kubelet. Applicable for EKS only.  Supported values include: `dockerd`, `containerd`
+                    type: string
+                  diskCpuRatio:
+                    description: |-
+                      (Number) Disk to CPU ratio. Sets the number of GiBs to be added for every CPU on the node. Defaults to 0
+                      Disk to CPU ratio. Sets the number of GiBs to be added for every CPU on the node. Defaults to 0
+                    type: number
+                  dockerConfig:
+                    description: |-
+                      (String) Optional docker daemon configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. Available values
+                      Optional docker daemon configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. [Available values](https://docs.docker.com/engine/reference/commandline/dockerd/#daemon-configuration-file)
+                    type: string
+                  drainTimeoutSec:
+                    description: |-
+                      (Number) Timeout in seconds for draining the node. Defaults to 0
+                      Timeout in seconds for draining the node. Defaults to 0
+                    type: number
+                  eks:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        dnsClusterIp:
+                          description: |-
+                            (String) IP address to use for DNS queries within the cluster
+                            IP address to use for DNS queries within the cluster
+                          type: string
+                        eksImageFamily:
+                          description: |-
+                            (String) Image OS Family to use when provisioning node in EKS. If both image and family are provided, the system will use provided image and provisioning logic for given family. If only image family is provided, the system will attempt to resolve the latest image from that family based on kubernetes version and node architecture. If image family is omitted, a default family (based on cloud provider) will be used. See Cast.ai documentation for details. Possible values: (al2,al2023,bottlerocket)
+                            Image OS Family to use when provisioning node in EKS. If both image and family are provided, the system will use provided image and provisioning logic for given family. If only image family is provided, the system will attempt to resolve the latest image from that family based on kubernetes version and node architecture. If image family is omitted, a default family (based on cloud provider) will be used. See Cast.ai documentation for details. Possible values: (al2,al2023,bottlerocket)
+                          type: string
+                        enaQueueCountPerInterface:
+                          description: |-
+                            (Number) Number of ENA queues per network interface.
+                            Number of ENA queues per network interface.
+                          type: number
+                        imdsHopLimit:
+                          description: |-
+                            (Number) Allow configure the IMDSv2 hop limit, the default is 2. Setting to 1 disables access to most pods except pods running on host network.
+                            Allow configure the IMDSv2 hop limit, the default is 2. Setting to 1 disables access to most pods except pods running on host network.
+                          type: number
+                        imdsV1:
+                          description: |-
+                            (Boolean) When the value is true both IMDSv1 and IMDSv2 are enabled. Setting the value to false disables permanently IMDSv1 and might affect legacy workloads running on the node created with this configuration. The default is true if the flag isn't provided
+                            When the value is true both IMDSv1 and IMDSv2 are enabled. Setting the value to false disables permanently IMDSv1 and might affect legacy workloads running on the node created with this configuration. The default is true if the flag isn't provided
+                          type: boolean
+                        instanceProfileArn:
+                          description: |-
+                            (String) Cluster's instance profile ARN used for CAST provisioned nodes
+                            Cluster's instance profile ARN used for CAST provisioned nodes
+                          type: string
+                        ipsPerPrefix:
+                          description: |-
+                            prefix-eni.html#ec2-prefix-basics
+                            Number of IPs per prefix to be used for calculating max pods. For IPv4 it should be 16. More info: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-prefix-eni.html#ec2-prefix-basics
+                          type: number
+                        keyPairId:
+                          description: |-
+                            (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
+                            AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
+                          type: string
+                        maxPodsPerNodeFormula:
+                          description: |-
+                            (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
+                            Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
+                          type: string
+                        nestedVirtualisation:
+                          description: |-
+                            (String) Controls EC2 nested virtualisation on provisioned nodes. Allowed values: enabled, disabled. When omitted, the field is not sent to the API and the API default (nested virtualisation off) applies.
+                            Controls EC2 nested virtualisation on provisioned nodes. Allowed values: `enabled`, `disabled`. When omitted, the field is not sent to the API and the API default (nested virtualisation off) applies.
+                          type: string
+                        nodeGroupArn:
+                          description: |-
+                            (String) Cluster's node group ARN used for CAST provisioned node pools. Required for hibernate/resume functionality
+                            Cluster's node group ARN used for CAST provisioned node pools. Required for hibernate/resume functionality
+                          type: string
+                        securityGroups:
+                          description: |-
+                            (List of String) Cluster's security groups configuration for CAST provisioned nodes
+                            Cluster's security groups configuration for CAST provisioned nodes
+                          items:
+                            type: string
+                          type: array
+                        targetGroup:
+                          description: |-
+                            (Block List) AWS target groups configuration for CAST provisioned nodes (see below for nested schema)
+                            AWS target groups configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              arn:
+                                description: |-
+                                  (String) AWS target group ARN for CAST provisioned nodes
+                                  AWS target group ARN for CAST provisioned nodes
+                                type: string
+                              port:
+                                description: |-
+                                  (Number) Port for AWS target group for CAST provisioned nodes
+                                  Port for AWS target group for CAST provisioned nodes
+                                type: number
+                            type: object
+                          type: array
+                        threadsPerCpu:
+                          description: |-
+                            (Number) Number of threads per core.
+                            Number of threads per core.
+                          type: number
+                        volumeIops:
+                          description: |-
+                            (Number) AWS EBS volume IOPS to be used for CAST provisioned nodes
+                            AWS EBS volume IOPS to be used for CAST provisioned nodes
+                          type: number
+                        volumeKmsKeyArn:
+                          description: |-
+                            (String) AWS KMS key ARN for encrypting EBS volume attached to the node
+                            AWS KMS key ARN for encrypting EBS volume attached to the node
+                          type: string
+                        volumeThroughput:
+                          description: |-
+                            (Number) AWS EBS volume throughput in MiB/s to be used for CAST provisioned nodes
+                            AWS EBS volume throughput in MiB/s to be used for CAST provisioned nodes
+                          type: number
+                        volumeType:
+                          description: |-
+                            (String) AWS EBS volume type to be used for CAST provisioned nodes. One of: gp3, gp2, io1, io2
+                            AWS EBS volume type to be used for CAST provisioned nodes. One of: gp3, gp2, io1, io2
+                          type: string
+                      type: object
+                    type: array
+                  gke:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        diskType:
+                          description: |-
+                            standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
+                            Type of boot disk attached to the node. (See [disk types](https://cloud.google.com/compute/docs/disks#pdspecs)). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
+                          type: string
+                        loadbalancers:
+                          description: |-
+                            (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
+                            Loadboalancer configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              targetBackendPools:
+                                description: |-
+                                  (Block List) Target backend pools configuration for CAST provisioned nodes (see below for nested schema)
+                                  Target backend pools configuration for CAST provisioned nodes
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the target group
+                                      type: string
+                                  type: object
+                                type: array
+                              unmanagedInstanceGroups:
+                                description: |-
+                                  (Block List) Unmanaged instance groups configuration for CAST provisioned nodes (see below for nested schema)
+                                  Unmanaged instance groups configuration for CAST provisioned nodes
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the instance group
+                                      type: string
+                                    zone:
+                                      description: |-
+                                        (String) Zone of the instance group
+                                        Zone of the instance group
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        maxPodsPerNode:
+                          description: |-
+                            (Number) Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 30
+                            Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 110
+                          type: number
+                        maxPodsPerNodeFormula:
+                          description: |-
+                            (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
+                            This is an advanced configuration field. In general, we recommend using max_pods_per_node instead.
+                            This field accepts a formula to calculate the maximum number of pods that can run on a node. This will affect the pod CIDR range that the node reserves. The following variables are available for use in the formula and will be bound to numeric values before evaluation:
+
+                            * NUM_CPU - Number of CPUs available on the node
+                            * NUM_RAM_GB - Amount of RAM in gigabytes available on the node.
+
+                            If you want the smallest value between 5 times the CPUs, 5 times the RAM, or a cap of 110, your formula would be math.least(110, 5 \* NUM_CPU, 5 \* NUM_RAM_GB).
+                            For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), and 110, then picks the smallest value: 40 pods.
+                          type: string
+                        networkTags:
+                          description: |-
+                            (List of String) Network tags to be added on a VM. (See network tags)
+                            Network tags to be added on a VM. (See [network tags](https://cloud.google.com/vpc/docs/add-remove-network-tags))
+                          items:
+                            type: string
+                          type: array
+                        onHostMaintenance:
+                          description: |-
+                            spot nodes, it is migrate.
+                            Maintenance behavior of the instances. If not set, the default value for spot nodes is terminate, and for non-spot nodes, it is migrate.
+                          type: string
+                        provisionedIops:
+                          description: |-
+                            balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 3000-160000. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                            Provisioned IOPS for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 3000-160000. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                          type: number
+                        provisionedThroughput:
+                          description: |-
+                            balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                            Provisioned throughput in MiB/s for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                          type: number
+                        secondaryBootDisks:
+                          description: |-
+                            (Block List) Secondary boot disks to be attached to provisioned nodes. Can be used to preload container images or arbitrary data on new nodes. (see below for nested schema)
+                            Secondary boot disks to be attached to provisioned nodes. Can be used to preload container images or arbitrary data on new nodes.
+                          items:
+                            properties:
+                              diskImage:
+                                description: |-
+                                  project shorthand global/images/NAME.
+                                  Image the disk is initialized from: a GKE image reference, projects/PROJECT/global/images/NAME or the same-project shorthand global/images/NAME.
+                                type: string
+                              mode:
+                                description: |-
+                                  arbitrary data disk: the kubelet exposes it via SECONDARY_BOOT_DATA_DISK. CONTAINER_IMAGE_CACHE - container image cache: the kubelet exposes it via SECONDARY_BOOT_DISKS and the cluster must have image streaming enabled.
+                                  Mode of the secondary boot disk. MODE_UNSPECIFIED (default) - arbitrary data disk: the kubelet exposes it via SECONDARY_BOOT_DATA_DISK. CONTAINER_IMAGE_CACHE - container image cache: the kubelet exposes it via SECONDARY_BOOT_DISKS and the cluster must have image streaming enabled.
+                                type: string
+                            type: object
+                          type: array
+                        secondaryIpRange:
+                          description: |-
+                            (Block List, Max: 1) Secondary IP range configuration for pods in GKE nodes (see below for nested schema)
+                            Secondary IP range configuration for pods in GKE nodes
+                          items:
+                            properties:
+                              rangeName:
+                                description: |-
+                                  (String) Name of the secondary IP range
+                                  Name of the secondary IP range
+                                type: string
+                            type: object
+                          type: array
+                        useEphemeralStorageLocalSsd:
+                          description: |-
+                            (Boolean) Use ephemeral storage local SSD. Defaults to false
+                            Use ephemeral storage local SSD. Defaults to false
+                          type: boolean
+                        zones:
+                          description: |-
+                            (List of String, Deprecated) List of preferred availability zones to choose from when provisioning new nodes.
+                            List of preferred availability zones to choose from when provisioning new nodes.
+                          items:
+                            type: string
+                          type: array
+                      type: object
+                    type: array
+                  image:
+                    description: |-
+                      (String) Image to be used while provisioning the node. If nothing is provided will be resolved to latest available image based on Image family, Kubernetes version and node architecture if possible. See Cast.ai documentation for details.
+                      Image to be used while provisioning the node. If nothing is provided will be resolved to latest available image based on Image family, Kubernetes version and node architecture if possible. See Cast.ai documentation for details.
+                    type: string
+                  initScript:
+                    description: |-
+                      (String) Init script to be run on your instance at launch. Should not contain any sensitive data. Value should be base64 encoded
+                      Init script to be run on your instance at launch. Should not contain any sensitive data. Value should be base64 encoded
+                    type: string
+                  kops:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        keyPairId:
+                          description: |-
+                            (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
+                            AWS key pair ID to be used for provisioned nodes. Has priority over sshPublicKey
+                          type: string
+                      type: object
+                    type: array
+                  kubeletConfig:
+                    description: |-
+                      (String) Optional kubelet configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. Available values
+                      Optional kubelet configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. [Available values](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/)
+                    type: string
+                  minDiskSize:
+                    description: |-
+                      (Number) Minimal disk size in GiB. Defaults to 100, min 30, max 65536
+                      Minimal disk size in GiB. Defaults to 100, min 30, max 65536
+                    type: number
+                  name:
+                    description: |-
+                      (String) Name of the node configuration. It must be unique within the cluster.
+                      Name of the node configuration. It must be unique within the cluster.
+                    type: string
+                  sshPublicKey:
+                    description: |-
+                      (String) SSH public key to be used for provisioned nodes
+                      SSH public key to be used for provisioned nodes
+                    type: string
+                  subnets:
+                    description: |-
+                      (List of String) Subnet ids to be used for provisioned nodes
+                      Subnet ids to be used for provisioned nodes
+                    items:
+                      type: string
+                    type: array
+                  tags:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      (Map of String) Tags to be added on cloud instances for provisioned nodes
+                      Tags to be added on cloud instances for provisioned nodes
+                    type: object
+                    x-kubernetes-map-type: granular
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.name is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.name)
+                || (has(self.initProvider) && has(self.initProvider.name))'
+            - message: spec.forProvider.subnets is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.subnets)
+                || (has(self.initProvider) && has(self.initProvider.subnets))'
+          status:
+            description: NodeConfigurationStatus defines the observed state of NodeConfiguration.
+            properties:
+              atProvider:
+                properties:
+                  aks:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        acceleratedNetworking:
+                          description: |-
+                            IOV accelerated networking on the node NIC. Allowed values: disabled (force off regardless of SKU capability). When omitted, the field is not sent to the API and the API default applies.
+                            Controls SR-IOV accelerated networking on the node NIC. Allowed values: `disabled` (force off regardless of SKU capability). When omitted, the field is not sent to the API and the API default applies.
+                          type: string
+                        aksImageFamily:
+                          description: |-
+                            linux,windows2019,windows2022,windows2025)
+                            Image OS Family to use when provisioning node in AKS. If both image and family are provided, the system will use provided image and provisioning logic for given family. If only image family is provided, the system will attempt to resolve the latest image from that family based on kubernetes version and node architecture. If image family is omitted, a default family (based on cloud provider) will be used. See Cast.ai documentation for details. Possible values: (ubuntu,ubuntu2204,ubuntu2404,azure-linux,windows2019,windows2022,windows2025)
+                          type: string
+                        applicationSecurityGroups:
+                          description: |-
+                            (List of String) Application security groups to be used for provisioned nodes
+                            Application security groups to be used for provisioned nodes
+                          items:
+                            type: string
+                          type: array
+                        enableEncryptionAtHost:
+                          description: |-
+                            us/azure/virtual-machines/disk-encryption#encryption-at-host---end-to-end-encryption-for-your-vm-data
+                            Whether to enable encryption at host for provisioned nodes. See https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption#encryption-at-host---end-to-end-encryption-for-your-vm-data
+                          type: boolean
+                        ephemeralOsDisk:
+                          description: |-
+                            (Block List, Max: 1) Ephemeral OS disk configuration for CAST provisioned nodes (see below for nested schema)
+                            Ephemeral OS disk configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              cache:
+                                description: |-
+                                  (String, Deprecated) Deprecated: this field has no effect. Ephemeral OS disks always use ReadOnly cache strategy
+                                  Deprecated: this field has no effect. Ephemeral OS disks always use ReadOnly cache strategy
+                                type: string
+                              placement:
+                                description: |-
+                                  (String) Placement of the ephemeral OS disk. One of: cacheDisk, resourceDisk, nvmeDisk
+                                  Placement of the ephemeral OS disk. One of: cacheDisk, resourceDisk, nvmeDisk
+                                type: string
+                            type: object
+                          type: array
+                        loadbalancers:
+                          description: |-
+                            (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
+                            Load balancer configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              id:
+                                description: |-
+                                  (String) The ID of this resource.
+                                  The full ID of the load balancer in azure.
+                                type: string
+                              ipBasedBackendPools:
+                                description: |-
+                                  (Block List) IP based backend pools configuration for CAST provisioned nodes (see below for nested schema)
+                                  IP based backend pools configuration for CAST provisioned nodes
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the ip based backend pool
+                                      type: string
+                                  type: object
+                                type: array
+                              name:
+                                description: |-
+                                  (String) Name of the node configuration. It must be unique within the cluster.
+                                  Name of load balancer
+                                type: string
+                              nicBasedBackendPools:
+                                description: |-
+                                  (Block List) NIC based backend pools configuration for CAST provisioned nodes. (see below for nested schema)
+                                  NIC based backend pools configuration for CAST provisioned nodes.
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the NIC based backend pool
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        maxPodsPerNode:
+                          description: |-
+                            (Number) Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 30
+                            Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 30
+                          type: number
+                        networkSecurityGroup:
+                          description: |-
+                            (String) Network security group to be used for provisioned nodes, if not provided default security group from castpool will be used
+                            Network security group to be used for provisioned nodes, if not provided default security group from `castpool` will be used
+                          type: string
+                        osDiskType:
+                          description: |-
+                            ssd, premium-ssd (ultra and premium-ssd-v2 are not supported for os disk)
+                            Type of managed os disk attached to the node. (See [disk types](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-types)). One of: standard, standard-ssd, premium-ssd (ultra and premium-ssd-v2 are not supported for os disk)
+                          type: string
+                        podSubnetId:
+                          description: |-
+                            (String) ID of pod subnet to be used for provisioned nodes.
+                            ID of pod subnet to be used for provisioned nodes.
+                          type: string
+                        publicIp:
+                          description: |-
+                            (Block List, Max: 1) Public IP configuration for CAST AI provisioned nodes (see below for nested schema)
+                            Public IP configuration for CAST AI provisioned nodes
+                          items:
+                            properties:
+                              idleTimeoutInMinutes:
+                                description: |-
+                                  (Number) Idle timeout in minutes for public IP
+                                  Idle timeout in minutes for public IP
+                                type: number
+                              publicIpPrefix:
+                                description: |-
+                                  (String) Public IP prefix to be used for provisioned nodes
+                                  Public IP prefix to be used for provisioned nodes
+                                type: string
+                              tags:
+                                additionalProperties:
+                                  type: string
+                                description: (Map of String) Tags to be added on cloud
+                                  instances for provisioned nodes
+                                type: object
+                                x-kubernetes-map-type: granular
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  clusterId:
+                    description: |-
+                      (String) CAST AI cluster id
+                      CAST AI cluster id
+                    type: string
+                  containerRuntime:
+                    description: |-
+                      (String) Optional container runtime to be used by kubelet. Applicable for EKS only.  Supported values include: dockerd, containerd
+                      Optional container runtime to be used by kubelet. Applicable for EKS only.  Supported values include: `dockerd`, `containerd`
+                    type: string
+                  diskCpuRatio:
+                    description: |-
+                      (Number) Disk to CPU ratio. Sets the number of GiBs to be added for every CPU on the node. Defaults to 0
+                      Disk to CPU ratio. Sets the number of GiBs to be added for every CPU on the node. Defaults to 0
+                    type: number
+                  dockerConfig:
+                    description: |-
+                      (String) Optional docker daemon configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. Available values
+                      Optional docker daemon configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. [Available values](https://docs.docker.com/engine/reference/commandline/dockerd/#daemon-configuration-file)
+                    type: string
+                  drainTimeoutSec:
+                    description: |-
+                      (Number) Timeout in seconds for draining the node. Defaults to 0
+                      Timeout in seconds for draining the node. Defaults to 0
+                    type: number
+                  eks:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        dnsClusterIp:
+                          description: |-
+                            (String) IP address to use for DNS queries within the cluster
+                            IP address to use for DNS queries within the cluster
+                          type: string
+                        eksImageFamily:
+                          description: |-
+                            (String) Image OS Family to use when provisioning node in EKS. If both image and family are provided, the system will use provided image and provisioning logic for given family. If only image family is provided, the system will attempt to resolve the latest image from that family based on kubernetes version and node architecture. If image family is omitted, a default family (based on cloud provider) will be used. See Cast.ai documentation for details. Possible values: (al2,al2023,bottlerocket)
+                            Image OS Family to use when provisioning node in EKS. If both image and family are provided, the system will use provided image and provisioning logic for given family. If only image family is provided, the system will attempt to resolve the latest image from that family based on kubernetes version and node architecture. If image family is omitted, a default family (based on cloud provider) will be used. See Cast.ai documentation for details. Possible values: (al2,al2023,bottlerocket)
+                          type: string
+                        enaQueueCountPerInterface:
+                          description: |-
+                            (Number) Number of ENA queues per network interface.
+                            Number of ENA queues per network interface.
+                          type: number
+                        imdsHopLimit:
+                          description: |-
+                            (Number) Allow configure the IMDSv2 hop limit, the default is 2. Setting to 1 disables access to most pods except pods running on host network.
+                            Allow configure the IMDSv2 hop limit, the default is 2. Setting to 1 disables access to most pods except pods running on host network.
+                          type: number
+                        imdsV1:
+                          description: |-
+                            (Boolean) When the value is true both IMDSv1 and IMDSv2 are enabled. Setting the value to false disables permanently IMDSv1 and might affect legacy workloads running on the node created with this configuration. The default is true if the flag isn't provided
+                            When the value is true both IMDSv1 and IMDSv2 are enabled. Setting the value to false disables permanently IMDSv1 and might affect legacy workloads running on the node created with this configuration. The default is true if the flag isn't provided
+                          type: boolean
+                        instanceProfileArn:
+                          description: |-
+                            (String) Cluster's instance profile ARN used for CAST provisioned nodes
+                            Cluster's instance profile ARN used for CAST provisioned nodes
+                          type: string
+                        ipsPerPrefix:
+                          description: |-
+                            prefix-eni.html#ec2-prefix-basics
+                            Number of IPs per prefix to be used for calculating max pods. For IPv4 it should be 16. More info: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-prefix-eni.html#ec2-prefix-basics
+                          type: number
+                        keyPairId:
+                          description: |-
+                            (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
+                            AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
+                          type: string
+                        maxPodsPerNodeFormula:
+                          description: |-
+                            (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
+                            Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
+                          type: string
+                        nestedVirtualisation:
+                          description: |-
+                            (String) Controls EC2 nested virtualisation on provisioned nodes. Allowed values: enabled, disabled. When omitted, the field is not sent to the API and the API default (nested virtualisation off) applies.
+                            Controls EC2 nested virtualisation on provisioned nodes. Allowed values: `enabled`, `disabled`. When omitted, the field is not sent to the API and the API default (nested virtualisation off) applies.
+                          type: string
+                        nodeGroupArn:
+                          description: |-
+                            (String) Cluster's node group ARN used for CAST provisioned node pools. Required for hibernate/resume functionality
+                            Cluster's node group ARN used for CAST provisioned node pools. Required for hibernate/resume functionality
+                          type: string
+                        securityGroups:
+                          description: |-
+                            (List of String) Cluster's security groups configuration for CAST provisioned nodes
+                            Cluster's security groups configuration for CAST provisioned nodes
+                          items:
+                            type: string
+                          type: array
+                        targetGroup:
+                          description: |-
+                            (Block List) AWS target groups configuration for CAST provisioned nodes (see below for nested schema)
+                            AWS target groups configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              arn:
+                                description: |-
+                                  (String) AWS target group ARN for CAST provisioned nodes
+                                  AWS target group ARN for CAST provisioned nodes
+                                type: string
+                              port:
+                                description: |-
+                                  (Number) Port for AWS target group for CAST provisioned nodes
+                                  Port for AWS target group for CAST provisioned nodes
+                                type: number
+                            type: object
+                          type: array
+                        threadsPerCpu:
+                          description: |-
+                            (Number) Number of threads per core.
+                            Number of threads per core.
+                          type: number
+                        volumeIops:
+                          description: |-
+                            (Number) AWS EBS volume IOPS to be used for CAST provisioned nodes
+                            AWS EBS volume IOPS to be used for CAST provisioned nodes
+                          type: number
+                        volumeKmsKeyArn:
+                          description: |-
+                            (String) AWS KMS key ARN for encrypting EBS volume attached to the node
+                            AWS KMS key ARN for encrypting EBS volume attached to the node
+                          type: string
+                        volumeThroughput:
+                          description: |-
+                            (Number) AWS EBS volume throughput in MiB/s to be used for CAST provisioned nodes
+                            AWS EBS volume throughput in MiB/s to be used for CAST provisioned nodes
+                          type: number
+                        volumeType:
+                          description: |-
+                            (String) AWS EBS volume type to be used for CAST provisioned nodes. One of: gp3, gp2, io1, io2
+                            AWS EBS volume type to be used for CAST provisioned nodes. One of: gp3, gp2, io1, io2
+                          type: string
+                      type: object
+                    type: array
+                  gke:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        diskType:
+                          description: |-
+                            standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
+                            Type of boot disk attached to the node. (See [disk types](https://cloud.google.com/compute/docs/disks#pdspecs)). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
+                          type: string
+                        loadbalancers:
+                          description: |-
+                            (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
+                            Loadboalancer configuration for CAST provisioned nodes
+                          items:
+                            properties:
+                              targetBackendPools:
+                                description: |-
+                                  (Block List) Target backend pools configuration for CAST provisioned nodes (see below for nested schema)
+                                  Target backend pools configuration for CAST provisioned nodes
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the target group
+                                      type: string
+                                  type: object
+                                type: array
+                              unmanagedInstanceGroups:
+                                description: |-
+                                  (Block List) Unmanaged instance groups configuration for CAST provisioned nodes (see below for nested schema)
+                                  Unmanaged instance groups configuration for CAST provisioned nodes
+                                items:
+                                  properties:
+                                    name:
+                                      description: |-
+                                        (String) Name of the node configuration. It must be unique within the cluster.
+                                        Name of the instance group
+                                      type: string
+                                    zone:
+                                      description: |-
+                                        (String) Zone of the instance group
+                                        Zone of the instance group
+                                      type: string
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        maxPodsPerNode:
+                          description: |-
+                            (Number) Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 30
+                            Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 110
+                          type: number
+                        maxPodsPerNodeFormula:
+                          description: |-
+                            (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
+                            This is an advanced configuration field. In general, we recommend using max_pods_per_node instead.
+                            This field accepts a formula to calculate the maximum number of pods that can run on a node. This will affect the pod CIDR range that the node reserves. The following variables are available for use in the formula and will be bound to numeric values before evaluation:
+
+                            * NUM_CPU - Number of CPUs available on the node
+                            * NUM_RAM_GB - Amount of RAM in gigabytes available on the node.
+
+                            If you want the smallest value between 5 times the CPUs, 5 times the RAM, or a cap of 110, your formula would be math.least(110, 5 \* NUM_CPU, 5 \* NUM_RAM_GB).
+                            For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), and 110, then picks the smallest value: 40 pods.
+                          type: string
+                        networkTags:
+                          description: |-
+                            (List of String) Network tags to be added on a VM. (See network tags)
+                            Network tags to be added on a VM. (See [network tags](https://cloud.google.com/vpc/docs/add-remove-network-tags))
+                          items:
+                            type: string
+                          type: array
+                        onHostMaintenance:
+                          description: |-
+                            spot nodes, it is migrate.
+                            Maintenance behavior of the instances. If not set, the default value for spot nodes is terminate, and for non-spot nodes, it is migrate.
+                          type: string
+                        provisionedIops:
+                          description: |-
+                            balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 3000-160000. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                            Provisioned IOPS for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 3000-160000. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                          type: number
+                        provisionedThroughput:
+                          description: |-
+                            balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                            Provisioned throughput in MiB/s for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
+                          type: number
+                        secondaryBootDisks:
+                          description: |-
+                            (Block List) Secondary boot disks to be attached to provisioned nodes. Can be used to preload container images or arbitrary data on new nodes. (see below for nested schema)
+                            Secondary boot disks to be attached to provisioned nodes. Can be used to preload container images or arbitrary data on new nodes.
+                          items:
+                            properties:
+                              diskImage:
+                                description: |-
+                                  project shorthand global/images/NAME.
+                                  Image the disk is initialized from: a GKE image reference, projects/PROJECT/global/images/NAME or the same-project shorthand global/images/NAME.
+                                type: string
+                              mode:
+                                description: |-
+                                  arbitrary data disk: the kubelet exposes it via SECONDARY_BOOT_DATA_DISK. CONTAINER_IMAGE_CACHE - container image cache: the kubelet exposes it via SECONDARY_BOOT_DISKS and the cluster must have image streaming enabled.
+                                  Mode of the secondary boot disk. MODE_UNSPECIFIED (default) - arbitrary data disk: the kubelet exposes it via SECONDARY_BOOT_DATA_DISK. CONTAINER_IMAGE_CACHE - container image cache: the kubelet exposes it via SECONDARY_BOOT_DISKS and the cluster must have image streaming enabled.
+                                type: string
+                            type: object
+                          type: array
+                        secondaryIpRange:
+                          description: |-
+                            (Block List, Max: 1) Secondary IP range configuration for pods in GKE nodes (see below for nested schema)
+                            Secondary IP range configuration for pods in GKE nodes
+                          items:
+                            properties:
+                              rangeName:
+                                description: |-
+                                  (String) Name of the secondary IP range
+                                  Name of the secondary IP range
+                                type: string
+                            type: object
+                          type: array
+                        useEphemeralStorageLocalSsd:
+                          description: |-
+                            (Boolean) Use ephemeral storage local SSD. Defaults to false
+                            Use ephemeral storage local SSD. Defaults to false
+                          type: boolean
+                        zones:
+                          description: |-
+                            (List of String, Deprecated) List of preferred availability zones to choose from when provisioning new nodes.
+                            List of preferred availability zones to choose from when provisioning new nodes.
+                          items:
+                            type: string
+                          type: array
+                      type: object
+                    type: array
+                  id:
+                    description: (String) The ID of this resource.
+                    type: string
+                  image:
+                    description: |-
+                      (String) Image to be used while provisioning the node. If nothing is provided will be resolved to latest available image based on Image family, Kubernetes version and node architecture if possible. See Cast.ai documentation for details.
+                      Image to be used while provisioning the node. If nothing is provided will be resolved to latest available image based on Image family, Kubernetes version and node architecture if possible. See Cast.ai documentation for details.
+                    type: string
+                  initScript:
+                    description: |-
+                      (String) Init script to be run on your instance at launch. Should not contain any sensitive data. Value should be base64 encoded
+                      Init script to be run on your instance at launch. Should not contain any sensitive data. Value should be base64 encoded
+                    type: string
+                  kops:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        keyPairId:
+                          description: |-
+                            (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
+                            AWS key pair ID to be used for provisioned nodes. Has priority over sshPublicKey
+                          type: string
+                      type: object
+                    type: array
+                  kubeletConfig:
+                    description: |-
+                      (String) Optional kubelet configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. Available values
+                      Optional kubelet configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. [Available values](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/)
+                    type: string
+                  minDiskSize:
+                    description: |-
+                      (Number) Minimal disk size in GiB. Defaults to 100, min 30, max 65536
+                      Minimal disk size in GiB. Defaults to 100, min 30, max 65536
+                    type: number
+                  name:
+                    description: |-
+                      (String) Name of the node configuration. It must be unique within the cluster.
+                      Name of the node configuration. It must be unique within the cluster.
+                    type: string
+                  sshPublicKey:
+                    description: |-
+                      (String) SSH public key to be used for provisioned nodes
+                      SSH public key to be used for provisioned nodes
+                    type: string
+                  subnets:
+                    description: |-
+                      (List of String) Subnet ids to be used for provisioned nodes
+                      Subnet ids to be used for provisioned nodes
+                    items:
+                      type: string
+                    type: array
+                  tags:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      (Map of String) Tags to be added on cloud instances for provisioned nodes
+                      Tags to be added on cloud instances for provisioned nodes
+                    type: object
+                    x-kubernetes-map-type: granular
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

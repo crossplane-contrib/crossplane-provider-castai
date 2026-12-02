@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Transform nested_type attributes in schema.json to block_types.
 
-Upjet < v2 cannot handle the Terraform Plugin Framework nested_type attribute
-format. This script converts nested_type attrs to the older block_types format
-so that upjet v1.x can generate types correctly.
+Upjet v1 could not handle the Terraform Plugin Framework nested_type attribute
+format, so this script converts nested_type attrs to the older block_types
+format. The generated APIs and the embedded object conversions in config/ are
+built on that converted form. Upjet v2 reads nested_type itself, but the
+conversion is kept so that the generated APIs stay exactly as they are.
 """
 
 import json

@@ -1,0 +1,33 @@
+# Namespaced provider config for the namespaced resources in the
+# castai.m.upbound.io API group. Only resources in the same namespace can
+# reference it, with:
+#
+#   spec:
+#     providerConfigRef:
+#       kind: ProviderConfig
+#       name: default
+#
+# The credentials secret is always read from the namespace of the resource
+# that uses the config, so it has to live next to this ProviderConfig. The
+# namespace field of secretRef is required by the schema but not used.
+#
+# Only the Secret source is accepted, and the secret must contain a
+# non-empty api_token, for example
+# {"api_token": "<key>", "api_url": "https://api.cast.ai"}. The token is never
+# taken from the provider pod's environment here. api_url is optional; when
+# set, it must be https on api.cast.ai or api.<region>.cast.ai, and when not,
+# the provider pod's CASTAI_API_URL or https://api.cast.ai is used. As for
+# every ProviderConfig, resources without organizationId use the provider
+# pod's CASTAI_ORGANIZATION_ID, if it is set.
+apiVersion: castai.m.upbound.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: default
+  namespace: default
+spec:
+  credentials:
+    source: Secret
+    secretRef:
+      name: castai-creds
+      namespace: default
+      key: credentials

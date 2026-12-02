@@ -1,0 +1,45 @@
+apiVersion: castai.m.upbound.io/v1alpha1
+kind: RebalancingSchedule
+metadata:
+  annotations:
+    meta.upbound.io/example-id: castai/v1alpha1/rebalancingschedule
+  labels:
+    testing.upbound.io/example-name: spots
+  name: spots
+  namespace: crossplane-system
+spec:
+  forProvider:
+    launchConfiguration:
+    - aggressiveModeConfig:
+      - ignoreLocalPersistentVolumes: true
+        ignoreProblemJobPods: true
+        ignoreProblemPodsWithoutController: true
+        ignoreProblemPreventedDrainPods: true
+        ignoreProblemRemovalDisabledPods: true
+      drainFailureConfig:
+      - disableUncordon: false
+        uncordonAfterSeconds: 7200
+      evictGracefully: true
+      executionConditions:
+      - achievedSavingsPercentage: 10
+        enabled: true
+      nodeTtlSeconds: 300
+      numTargetedNodes: 3
+      rebalancingMinNodes: 2
+      selector: |-
+        ${jsonencode({
+              nodeSelectorTerms = [{
+                matchExpressions = [
+                  {
+                    key      = "scheduling.cast.ai/spot"
+                    operator = "Exists"
+                  }
+                ]
+              }]
+            })}
+      splitNodesInBatchesOf: 2
+    name: rebalance spots at every 30th minute
+    schedule:
+    - cron: '*/30 * * * *'
+    triggerConditions:
+    - savingsPercentage: 20

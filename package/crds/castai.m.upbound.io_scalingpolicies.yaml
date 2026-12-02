@@ -1,0 +1,2309 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: scalingpolicies.castai.m.upbound.io
+spec:
+  group: castai.m.upbound.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - castai
+    kind: ScalingPolicy
+    listKind: ScalingPolicyList
+    plural: scalingpolicies
+    singular: scalingpolicy
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ScalingPolicy is the Schema for the ScalingPolicys API. Manage
+          workload scaling policy. Scaling policy reference https://docs.cast.ai/docs/woop-scaling-policies
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ScalingPolicySpec defines the desired state of ScalingPolicy
+            properties:
+              forProvider:
+                properties:
+                  anomalyDetection:
+                    description: |-
+                      (Block List, Max: 1) Defines anomaly detection settings for the scaling policy. (see below for nested schema)
+                      Defines anomaly detection settings for the scaling policy.
+                    items:
+                      properties:
+                        cpuPressure:
+                          description: |-
+                            (Block List, Max: 1) Configures CPU pressure anomaly detection thresholds. (see below for nested schema)
+                            Configures CPU pressure anomaly detection thresholds.
+                          items:
+                            properties:
+                              cpuStallThresholdPercentage:
+                                description: |-
+                                  100) that a pod must experience CPU pressure to be considered under pressure.
+                                  Percentage of time (0-100) that a pod must experience CPU pressure to be considered under pressure.
+                                type: number
+                              minPressuredPodPercentage:
+                                description: |-
+                                  100) of pods that must be experiencing pressure for the detector to trigger.
+                                  Percentage (0-100) of pods that must be experiencing pressure for the detector to trigger.
+                                type: number
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  antiAffinity:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        considerAntiAffinity:
+                          description: |-
+                            affinity should be considered when scaling the workload.
+                            If enabled, requiring host ports, or having anti-affinity on hostname will force all recommendations to be deferred.
+                            Defines if anti-affinity should be considered when scaling the workload.
+                            If enabled, requiring host ports, or having anti-affinity on hostname will force all recommendations to be deferred.
+                          type: boolean
+                      type: object
+                    type: array
+                  applyType:
+                    description: |-
+                      (String) Recommendation apply type.
+                      Recommendation apply type.
+                      - IMMEDIATE - pods are restarted immediately when new recommendation is generated.
+                      - DEFERRED - pods are not restarted and recommendation values are applied during natural restarts only (new deployment, etc.)
+                    type: string
+                  assignmentRules:
+                    description: |-
+                      (Block List) Allows defining conditions for automatically assigning workloads to this scaling policy. (see below for nested schema)
+                      Allows defining conditions for automatically assigning workloads to this scaling policy.
+                    items:
+                      properties:
+                        rules:
+                          description: '(Block List, Min: 1) (see below for nested
+                            schema)'
+                          items:
+                            properties:
+                              namespace:
+                                description: |-
+                                  (Block List, Max: 1) Allows assigning a scaling policy based on the workload's namespace. (see below for nested schema)
+                                  Allows assigning a scaling policy based on the workload's namespace.
+                                items:
+                                  properties:
+                                    labelsExpressions:
+                                      description: |-
+                                        (Block List) Defines matching by label selector requirements. (see below for nested schema)
+                                        Defines matching by label selector requirements.
+                                      items:
+                                        properties:
+                                          key:
+                                            description: |-
+                                              (String) The label key to match. Required for all operators except Regex and Contains. If not specified, it will search through all labels.
+                                              The label key to match. Required for all operators except `Regex` and `Contains`. If not specified, it will search through all labels.
+                                            type: string
+                                          operator:
+                                            description: |-
+                                              (String) The operator to use for matching the label.
+                                              The operator to use for matching the label.
+                                            type: string
+                                          values:
+                                            description: |-
+                                              (List of String) A list of values to match against the label key. It is required for In, NotIn, Regex, and Contains operators.
+                                              A list of values to match against the label key. It is required for `In`, `NotIn`, `Regex`, and `Contains` operators.
+                                            items:
+                                              type: string
+                                            type: array
+                                        type: object
+                                      type: array
+                                    names:
+                                      description: |-
+                                        (List of String) Defines matching by namespace names.
+                                        Defines matching by namespace names.
+                                      items:
+                                        type: string
+                                      type: array
+                                  type: object
+                                type: array
+                              workload:
+                                description: |-
+                                  (Block List, Max: 1) Allows assigning a scaling policy based on the workload's metadata. (see below for nested schema)
+                                  Allows assigning a scaling policy based on the workload's metadata.
+                                items:
+                                  properties:
+                                    gvk:
+                                      description: |-
+                                        (List of String) Group, version, and kind for Kubernetes resources. Format: kind[.version][.group].
+                                        It can be either:
+                                        Group, version, and kind for Kubernetes resources. Format: kind[.version][.group].
+                                        It can be either:
+                                        - only kind, e.g. "Deployment"
+                                        - group and kind: e.g."Deployment.apps"
+                                        - group, version and kind: e.g."Deployment.v1.apps"
+                                      items:
+                                        type: string
+                                      type: array
+                                    labelsExpressions:
+                                      description: |-
+                                        (Block List) Defines matching by label selector requirements. (see below for nested schema)
+                                        Defines matching by label selector requirements.
+                                      items:
+                                        properties:
+                                          key:
+                                            description: |-
+                                              (String) The label key to match. Required for all operators except Regex and Contains. If not specified, it will search through all labels.
+                                              The label key to match. Required for all operators except `Regex` and `Contains`. If not specified, it will search through all labels.
+                                            type: string
+                                          operator:
+                                            description: |-
+                                              (String) The operator to use for matching the label.
+                                              The operator to use for matching the label.
+                                            type: string
+                                          values:
+                                            description: |-
+                                              (List of String) A list of values to match against the label key. It is required for In, NotIn, Regex, and Contains operators.
+                                              A list of values to match against the label key. It is required for `In`, `NotIn`, `Regex`, and `Contains` operators.
+                                            items:
+                                              type: string
+                                            type: array
+                                        type: object
+                                      type: array
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  clusterId:
+                    description: |-
+                      (String) CAST AI cluster id
+                      CAST AI cluster id
+                    type: string
+                  confidence:
+                    description: |-
+                      (Block List, Max: 1) Defines the confidence settings for applying recommendations. (see below for nested schema)
+                      Defines the confidence settings for applying recommendations.
+                    items:
+                      properties:
+                        threshold:
+                          description: |-
+                            changing this value can cause applying less precise recommendations. Do not change the default unless you want to optimize with fewer data points (e.g., short-lived workloads).
+                            Defines the confidence threshold for applying recommendations. The smaller number indicates that we require fewer metrics data points to apply recommendations - changing this value can cause applying less precise recommendations. Do not change the default unless you want to optimize with fewer data points (e.g., short-lived workloads).
+                          type: number
+                      type: object
+                    type: array
+                  cpu:
+                    description: '(Block List, Min: 1, Max: 1) (see below for nested
+                      schema)'
+                    items:
+                      properties:
+                        applyThreshold:
+                          description: |-
+                            (Number, Deprecated) The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                            The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                          type: number
+                        applyThresholdStrategy:
+                          description: |-
+                            (Block List, Max: 1) Resource apply threshold strategy settings. The default strategy is PERCENTAGE with percentage value set to 0.1. (see below for nested schema)
+                            Resource apply threshold strategy settings. The default strategy is `PERCENTAGE` with percentage value set to 0.1.
+                          items:
+                            properties:
+                              denominator:
+                                description: |-
+                                  (String) If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: string
+                              exponent:
+                                description: |-
+                                  (Number) The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  - if numerator is 0, denominator is 1, and exponent is 1, for 50 CPU we will pick 2% threshold
+                                  - if numerator is 0, denominator is 1, and exponent is 0.8, for 50 CPU we will pick 4.3% threshold
+                                  It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              numerator:
+                                description: |-
+                                  smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  The numerator affects vertical stretch of function used in adaptive threshold - smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              percentage:
+                                description: |-
+                                  (Number) Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                  Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                type: number
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines apply theshold strategy type.
+                                  - PERCENTAGE - recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                                  - DEFAULT_ADAPTIVE - will pick larger threshold percentage for small workloads and smaller percentage for large workloads.
+                                  - CUSTOM_ADAPTIVE - works in same way as DEFAULT_ADAPTIVE, but it allows to tweak parameters of adaptive threshold formula: percentage = numerator/(currentRequest + denominator)^exponent. This strategy is for advance use cases, we recommend to use DEFAULT_ADAPTIVE strategy.
+                                type: string
+                            type: object
+                          type: array
+                        args:
+                          description: |-
+                            i.e. for QUANTILE this should be a [0, 1] float. MAX doesn't accept any args
+                            The arguments for the function - i.e. for `QUANTILE` this should be a [0, 1] float. `MAX` doesn't accept any args
+                          items:
+                            type: string
+                          type: array
+                        constraints:
+                          description: |-
+                            (Block List, Max: 1) Defines min/max bounds for the recommendation using constraint strategies. (see below for nested schema)
+                            Defines min/max bounds for the recommendation using constraint strategies.
+                          items:
+                            properties:
+                              max:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                              min:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        function:
+                          description: |-
+                            (String) The function used to calculate the resource recommendation. Supported values: QUANTILE, MAX
+                            The function used to calculate the resource recommendation. Supported values: `QUANTILE`, `MAX`
+                          type: string
+                        limit:
+                          description: |-
+                            block:
+                            Resource limit settings
+                          items:
+                            properties:
+                              multiplier:
+                                description: |-
+                                  (Number) Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                  Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                type: number
+                              onlyIfOriginalExist:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+                                  When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+
+                                  This flag allows conditional limit management based on the original workload configuration.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              onlyIfOriginalLower:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+                                  When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+
+                                  This flag prevents reducing existing limits and ensures limits only increase when beneficial.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines limit strategy type.
+                                  - NO_LIMIT - removes the resource limit even if it was specified in the workload spec.
+                                  - KEEP_LIMITS - keep existing resource limits. While limits provide stability predictability, they may restrict workloads that need to temporarily burst beyond their allocation.
+                                  - MULTIPLIER - used to calculate the resource limit. The final value is determined by multiplying the resource request by the specified factor.
+                                  - MAINTAIN_RATIO - maintains the original ratio between requests and limits.
+                                type: string
+                            type: object
+                          type: array
+                        lookBackPeriodSeconds:
+                          description: |-
+                            (Number) The look back period in seconds for the recommendation.
+                            The look back period in seconds for the recommendation.
+                          type: number
+                        managementOption:
+                          description: |-
+                            (String) Defines possible options for workload management.
+                            Disables management for a single resource when set to `READ_ONLY`. The resource will use its original workload template requests and limits. Supported value: `READ_ONLY`. Minimum required workload-autoscaler version: `v0.23.1`.
+                          type: string
+                        max:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Max values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        min:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Min values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        overhead:
+                          description: |-
+                            (Number) Overhead for the recommendation, e.g. 0.1 will result in 10% higher recommendation
+                            Overhead for the recommendation, e.g. `0.1` will result in 10% higher recommendation
+                          type: number
+                      type: object
+                    type: array
+                  downscaling:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        applyType:
+                          description: |-
+                            (String) Recommendation apply type.
+                            Defines the apply type to be used when downscaling.
+                            - IMMEDIATE - pods are restarted immediately when new recommendation is generated.
+                            - DEFERRED - pods are not restarted and recommendation values are applied during natural restarts only (new deployment, etc.)
+                          type: string
+                      type: object
+                    type: array
+                  excludedContainers:
+                    description: |-
+                      (List of String) Defines containers to be excluded from receiving recommendations. The containers are matched by exact name.
+                      Defines containers to be excluded from receiving recommendations. The containers are matched by exact name.
+                    items:
+                      type: string
+                    type: array
+                  hpaConverters:
+                    description: |-
+                      (Block List) Configuration for converting existing HPAs when VPA is the sole optimization. If HPA management is enabled, it takes precedence over this setting. (see below for nested schema)
+                      Configuration for converting existing HPAs when VPA is the sole optimization. If HPA management is enabled, it takes precedence over this setting.
+                    items:
+                      properties:
+                        type:
+                          description: |-
+                            (String) Defines apply theshold strategy type.
+                            HPA converter type. AVERAGE_VALUE_FROM_ORIGINAL_REQUESTS converts HPA utilization (%) targets to AverageValue using workload container requests.
+                          type: string
+                      type: object
+                    type: array
+                  jvm:
+                    description: |-
+                      (Block List, Max: 1) JVM optimization settings. (see below for nested schema)
+                      JVM optimization settings.
+                    items:
+                      properties:
+                        autoInstrument:
+                          description: |-
+                            (Boolean) When true, JMX exporter will be automatically injected into pods where JVM runtime is detected.
+                            When true, JMX exporter will be automatically injected into pods where JVM runtime is detected.
+                          type: boolean
+                        memory:
+                          description: |-
+                            (Block List, Min: 1, Max: 1) (see below for nested schema)
+                            JVM memory optimization settings.
+                          items:
+                            properties:
+                              optimization:
+                                description: |-
+                                  (Boolean) Defines whether JVM memory optimization is enabled. When enabled, JVM heap size will be adjusted based on JVM metrics, if available.
+                                  Defines whether JVM memory optimization is enabled. When enabled, JVM heap size will be adjusted based on JVM metrics, if available.
+                                type: boolean
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  managementOption:
+                    description: |-
+                      (String) Defines possible options for workload management.
+                      Defines possible options for workload management.
+                      - READ_ONLY - workload watched (metrics collected), but no actions performed by CAST AI.
+                      - MANAGED - workload watched (metrics collected), CAST AI may perform actions on the workload.
+                    type: string
+                  memory:
+                    description: '(Block List, Min: 1, Max: 1) (see below for nested
+                      schema)'
+                    items:
+                      properties:
+                        applyThreshold:
+                          description: |-
+                            (Number, Deprecated) The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                            The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                          type: number
+                        applyThresholdStrategy:
+                          description: |-
+                            (Block List, Max: 1) Resource apply threshold strategy settings. The default strategy is PERCENTAGE with percentage value set to 0.1. (see below for nested schema)
+                            Resource apply threshold strategy settings. The default strategy is `PERCENTAGE` with percentage value set to 0.1.
+                          items:
+                            properties:
+                              denominator:
+                                description: |-
+                                  (String) If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: string
+                              exponent:
+                                description: |-
+                                  (Number) The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  - if numerator is 0, denominator is 1, and exponent is 1, for 50 CPU we will pick 2% threshold
+                                  - if numerator is 0, denominator is 1, and exponent is 0.8, for 50 CPU we will pick 4.3% threshold
+                                  It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              numerator:
+                                description: |-
+                                  smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  The numerator affects vertical stretch of function used in adaptive threshold - smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              percentage:
+                                description: |-
+                                  (Number) Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                  Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                type: number
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines apply theshold strategy type.
+                                  - PERCENTAGE - recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                                  - DEFAULT_ADAPTIVE - will pick larger threshold percentage for small workloads and smaller percentage for large workloads.
+                                  - CUSTOM_ADAPTIVE - works in same way as DEFAULT_ADAPTIVE, but it allows to tweak parameters of adaptive threshold formula: percentage = numerator/(currentRequest + denominator)^exponent. This strategy is for advance use cases, we recommend to use DEFAULT_ADAPTIVE strategy.
+                                type: string
+                            type: object
+                          type: array
+                        args:
+                          description: |-
+                            i.e. for QUANTILE this should be a [0, 1] float. MAX doesn't accept any args
+                            The arguments for the function - i.e. for `QUANTILE` this should be a [0, 1] float. `MAX` doesn't accept any args
+                          items:
+                            type: string
+                          type: array
+                        constraints:
+                          description: |-
+                            (Block List, Max: 1) Defines min/max bounds for the recommendation using constraint strategies. (see below for nested schema)
+                            Defines min/max bounds for the recommendation using constraint strategies.
+                          items:
+                            properties:
+                              max:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                              min:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        function:
+                          description: |-
+                            (String) The function used to calculate the resource recommendation. Supported values: QUANTILE, MAX
+                            The function used to calculate the resource recommendation. Supported values: `QUANTILE`, `MAX`
+                          type: string
+                        limit:
+                          description: |-
+                            block:
+                            Resource limit settings
+                          items:
+                            properties:
+                              multiplier:
+                                description: |-
+                                  (Number) Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                  Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                type: number
+                              onlyIfOriginalExist:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+                                  When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+
+                                  This flag allows conditional limit management based on the original workload configuration.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              onlyIfOriginalLower:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+                                  When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+
+                                  This flag prevents reducing existing limits and ensures limits only increase when beneficial.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines limit strategy type.
+                                  - NO_LIMIT - removes the resource limit even if it was specified in the workload spec.
+                                  - KEEP_LIMITS - keep existing resource limits. While limits provide stability predictability, they may restrict workloads that need to temporarily burst beyond their allocation.
+                                  - MULTIPLIER - used to calculate the resource limit. The final value is determined by multiplying the resource request by the specified factor.
+                                  - MAINTAIN_RATIO - maintains the original ratio between requests and limits.
+                                type: string
+                            type: object
+                          type: array
+                        lookBackPeriodSeconds:
+                          description: |-
+                            (Number) The look back period in seconds for the recommendation.
+                            The look back period in seconds for the recommendation.
+                          type: number
+                        managementOption:
+                          description: |-
+                            (String) Defines possible options for workload management.
+                            Disables management for a single resource when set to `READ_ONLY`. The resource will use its original workload template requests and limits. Supported value: `READ_ONLY`. Minimum required workload-autoscaler version: `v0.23.1`.
+                          type: string
+                        max:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Max values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        min:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Min values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        overhead:
+                          description: |-
+                            (Number) Overhead for the recommendation, e.g. 0.1 will result in 10% higher recommendation
+                            Overhead for the recommendation, e.g. `0.1` will result in 10% higher recommendation
+                          type: number
+                      type: object
+                    type: array
+                  memoryEvent:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        applyType:
+                          description: |-
+                            (String) Recommendation apply type.
+                            Defines the apply type to be used when applying recommendation for memory related event.
+                            - IMMEDIATE - pods are restarted immediately when new recommendation is generated.
+                            - DEFERRED - pods are not restarted and recommendation values are applied during natural restarts only (new deployment, etc.)
+                          type: string
+                      type: object
+                    type: array
+                  name:
+                    description: |-
+                      (String) Scaling policy name
+                      Scaling policy name
+                    type: string
+                  predictiveScaling:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        cpu:
+                          description: |-
+                            (Block List, Min: 1, Max: 1) (see below for nested schema)
+                            Defines predictive scaling resource configuration.
+                          items:
+                            properties:
+                              enabled:
+                                description: |-
+                                  (Boolean) Defines if predictive scaling is enabled for resource.
+                                  Defines if predictive scaling is enabled for resource.
+                                type: boolean
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  rolloutBehavior:
+                    description: |-
+                      (Block List, Max: 1) Defines the rollout behavior used when applying recommendations. Prerequisites:
+                      Defines the rollout behavior used when applying recommendations. Prerequisites:
+                      - Applicable to Deployment resources that support running as multi-replica.
+                      - Deployment is running with single replica (replica count = 1).
+                      - Deployment's rollout strategy allows for downtime.
+                      - Recommendation apply type is "immediate".
+                      - Cluster has workload-autoscaler component version v0.35.3 or higher.
+                    items:
+                      properties:
+                        delaySeconds:
+                          description: |-
+                            (Number) Number of seconds to delay before applying the recommendation rollout. Must be between 0 and 3600.
+                            Number of seconds to delay before applying the recommendation rollout. Must be between 0 and 3600.
+                          type: number
+                        preferOneByOne:
+                          description: |-
+                            (Boolean) Defines if pods should be restarted one by one to avoid service disruption.
+                            Defines if pods should be restarted one by one to avoid service disruption.
+                          type: boolean
+                        type:
+                          description: |-
+                            (String) Defines apply theshold strategy type.
+                            Defines the rollout type to be used when applying recommendations.
+                            - NO_DISRUPTION - pods are restarted without causing service disruption.
+                            - UNSPECIFIED - rollout type is not specified.
+                          type: string
+                      type: object
+                    type: array
+                  startup:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        periodSeconds:
+                          description: |-
+                            (Number) Defines the duration (in seconds) during which elevated resource usage is expected at startup.
+                            When set, recommendations will be adjusted to disregard resource spikes within this period.
+                            If not specified, the workload will receive standard recommendations without startup considerations.
+                            Defines the duration (in seconds) during which elevated resource usage is expected at startup.
+                            When set, recommendations will be adjusted to disregard resource spikes within this period.
+                            If not specified, the workload will receive standard recommendations without startup considerations.
+                          type: number
+                        twoPhaseRecommendations:
+                          description: |-
+                            phase recommendations settings for the startup period. (see below for nested schema)
+                            Defines two-phase recommendations settings for the startup period.
+                          items:
+                            properties:
+                              enabled:
+                                description: |-
+                                  (Boolean) Defines if predictive scaling is enabled for resource.
+                                  Defines whether two-phase recommendations are enabled during startup.
+                                type: boolean
+                              requestsOnStartup:
+                                description: |-
+                                  (Block List, Max: 1) Defines the resource requests to use during startup. (see below for nested schema)
+                                  Defines the resource requests to use during startup.
+                                items:
+                                  properties:
+                                    cpuCores:
+                                      description: |-
+                                        (Number) CPU cores to request during startup.
+                                        CPU cores to request during startup.
+                                      type: number
+                                    memoryGib:
+                                      description: |-
+                                        (Number) Memory in GiB to request during startup.
+                                        Memory in GiB to request during startup.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  anomalyDetection:
+                    description: |-
+                      (Block List, Max: 1) Defines anomaly detection settings for the scaling policy. (see below for nested schema)
+                      Defines anomaly detection settings for the scaling policy.
+                    items:
+                      properties:
+                        cpuPressure:
+                          description: |-
+                            (Block List, Max: 1) Configures CPU pressure anomaly detection thresholds. (see below for nested schema)
+                            Configures CPU pressure anomaly detection thresholds.
+                          items:
+                            properties:
+                              cpuStallThresholdPercentage:
+                                description: |-
+                                  100) that a pod must experience CPU pressure to be considered under pressure.
+                                  Percentage of time (0-100) that a pod must experience CPU pressure to be considered under pressure.
+                                type: number
+                              minPressuredPodPercentage:
+                                description: |-
+                                  100) of pods that must be experiencing pressure for the detector to trigger.
+                                  Percentage (0-100) of pods that must be experiencing pressure for the detector to trigger.
+                                type: number
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  antiAffinity:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        considerAntiAffinity:
+                          description: |-
+                            affinity should be considered when scaling the workload.
+                            If enabled, requiring host ports, or having anti-affinity on hostname will force all recommendations to be deferred.
+                            Defines if anti-affinity should be considered when scaling the workload.
+                            If enabled, requiring host ports, or having anti-affinity on hostname will force all recommendations to be deferred.
+                          type: boolean
+                      type: object
+                    type: array
+                  applyType:
+                    description: |-
+                      (String) Recommendation apply type.
+                      Recommendation apply type.
+                      - IMMEDIATE - pods are restarted immediately when new recommendation is generated.
+                      - DEFERRED - pods are not restarted and recommendation values are applied during natural restarts only (new deployment, etc.)
+                    type: string
+                  assignmentRules:
+                    description: |-
+                      (Block List) Allows defining conditions for automatically assigning workloads to this scaling policy. (see below for nested schema)
+                      Allows defining conditions for automatically assigning workloads to this scaling policy.
+                    items:
+                      properties:
+                        rules:
+                          description: '(Block List, Min: 1) (see below for nested
+                            schema)'
+                          items:
+                            properties:
+                              namespace:
+                                description: |-
+                                  (Block List, Max: 1) Allows assigning a scaling policy based on the workload's namespace. (see below for nested schema)
+                                  Allows assigning a scaling policy based on the workload's namespace.
+                                items:
+                                  properties:
+                                    labelsExpressions:
+                                      description: |-
+                                        (Block List) Defines matching by label selector requirements. (see below for nested schema)
+                                        Defines matching by label selector requirements.
+                                      items:
+                                        properties:
+                                          key:
+                                            description: |-
+                                              (String) The label key to match. Required for all operators except Regex and Contains. If not specified, it will search through all labels.
+                                              The label key to match. Required for all operators except `Regex` and `Contains`. If not specified, it will search through all labels.
+                                            type: string
+                                          operator:
+                                            description: |-
+                                              (String) The operator to use for matching the label.
+                                              The operator to use for matching the label.
+                                            type: string
+                                          values:
+                                            description: |-
+                                              (List of String) A list of values to match against the label key. It is required for In, NotIn, Regex, and Contains operators.
+                                              A list of values to match against the label key. It is required for `In`, `NotIn`, `Regex`, and `Contains` operators.
+                                            items:
+                                              type: string
+                                            type: array
+                                        type: object
+                                      type: array
+                                    names:
+                                      description: |-
+                                        (List of String) Defines matching by namespace names.
+                                        Defines matching by namespace names.
+                                      items:
+                                        type: string
+                                      type: array
+                                  type: object
+                                type: array
+                              workload:
+                                description: |-
+                                  (Block List, Max: 1) Allows assigning a scaling policy based on the workload's metadata. (see below for nested schema)
+                                  Allows assigning a scaling policy based on the workload's metadata.
+                                items:
+                                  properties:
+                                    gvk:
+                                      description: |-
+                                        (List of String) Group, version, and kind for Kubernetes resources. Format: kind[.version][.group].
+                                        It can be either:
+                                        Group, version, and kind for Kubernetes resources. Format: kind[.version][.group].
+                                        It can be either:
+                                        - only kind, e.g. "Deployment"
+                                        - group and kind: e.g."Deployment.apps"
+                                        - group, version and kind: e.g."Deployment.v1.apps"
+                                      items:
+                                        type: string
+                                      type: array
+                                    labelsExpressions:
+                                      description: |-
+                                        (Block List) Defines matching by label selector requirements. (see below for nested schema)
+                                        Defines matching by label selector requirements.
+                                      items:
+                                        properties:
+                                          key:
+                                            description: |-
+                                              (String) The label key to match. Required for all operators except Regex and Contains. If not specified, it will search through all labels.
+                                              The label key to match. Required for all operators except `Regex` and `Contains`. If not specified, it will search through all labels.
+                                            type: string
+                                          operator:
+                                            description: |-
+                                              (String) The operator to use for matching the label.
+                                              The operator to use for matching the label.
+                                            type: string
+                                          values:
+                                            description: |-
+                                              (List of String) A list of values to match against the label key. It is required for In, NotIn, Regex, and Contains operators.
+                                              A list of values to match against the label key. It is required for `In`, `NotIn`, `Regex`, and `Contains` operators.
+                                            items:
+                                              type: string
+                                            type: array
+                                        type: object
+                                      type: array
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  clusterId:
+                    description: |-
+                      (String) CAST AI cluster id
+                      CAST AI cluster id
+                    type: string
+                  confidence:
+                    description: |-
+                      (Block List, Max: 1) Defines the confidence settings for applying recommendations. (see below for nested schema)
+                      Defines the confidence settings for applying recommendations.
+                    items:
+                      properties:
+                        threshold:
+                          description: |-
+                            changing this value can cause applying less precise recommendations. Do not change the default unless you want to optimize with fewer data points (e.g., short-lived workloads).
+                            Defines the confidence threshold for applying recommendations. The smaller number indicates that we require fewer metrics data points to apply recommendations - changing this value can cause applying less precise recommendations. Do not change the default unless you want to optimize with fewer data points (e.g., short-lived workloads).
+                          type: number
+                      type: object
+                    type: array
+                  cpu:
+                    description: '(Block List, Min: 1, Max: 1) (see below for nested
+                      schema)'
+                    items:
+                      properties:
+                        applyThreshold:
+                          description: |-
+                            (Number, Deprecated) The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                            The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                          type: number
+                        applyThresholdStrategy:
+                          description: |-
+                            (Block List, Max: 1) Resource apply threshold strategy settings. The default strategy is PERCENTAGE with percentage value set to 0.1. (see below for nested schema)
+                            Resource apply threshold strategy settings. The default strategy is `PERCENTAGE` with percentage value set to 0.1.
+                          items:
+                            properties:
+                              denominator:
+                                description: |-
+                                  (String) If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: string
+                              exponent:
+                                description: |-
+                                  (Number) The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  - if numerator is 0, denominator is 1, and exponent is 1, for 50 CPU we will pick 2% threshold
+                                  - if numerator is 0, denominator is 1, and exponent is 0.8, for 50 CPU we will pick 4.3% threshold
+                                  It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              numerator:
+                                description: |-
+                                  smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  The numerator affects vertical stretch of function used in adaptive threshold - smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              percentage:
+                                description: |-
+                                  (Number) Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                  Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                type: number
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines apply theshold strategy type.
+                                  - PERCENTAGE - recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                                  - DEFAULT_ADAPTIVE - will pick larger threshold percentage for small workloads and smaller percentage for large workloads.
+                                  - CUSTOM_ADAPTIVE - works in same way as DEFAULT_ADAPTIVE, but it allows to tweak parameters of adaptive threshold formula: percentage = numerator/(currentRequest + denominator)^exponent. This strategy is for advance use cases, we recommend to use DEFAULT_ADAPTIVE strategy.
+                                type: string
+                            type: object
+                          type: array
+                        args:
+                          description: |-
+                            i.e. for QUANTILE this should be a [0, 1] float. MAX doesn't accept any args
+                            The arguments for the function - i.e. for `QUANTILE` this should be a [0, 1] float. `MAX` doesn't accept any args
+                          items:
+                            type: string
+                          type: array
+                        constraints:
+                          description: |-
+                            (Block List, Max: 1) Defines min/max bounds for the recommendation using constraint strategies. (see below for nested schema)
+                            Defines min/max bounds for the recommendation using constraint strategies.
+                          items:
+                            properties:
+                              max:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                              min:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        function:
+                          description: |-
+                            (String) The function used to calculate the resource recommendation. Supported values: QUANTILE, MAX
+                            The function used to calculate the resource recommendation. Supported values: `QUANTILE`, `MAX`
+                          type: string
+                        limit:
+                          description: |-
+                            block:
+                            Resource limit settings
+                          items:
+                            properties:
+                              multiplier:
+                                description: |-
+                                  (Number) Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                  Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                type: number
+                              onlyIfOriginalExist:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+                                  When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+
+                                  This flag allows conditional limit management based on the original workload configuration.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              onlyIfOriginalLower:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+                                  When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+
+                                  This flag prevents reducing existing limits and ensures limits only increase when beneficial.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines limit strategy type.
+                                  - NO_LIMIT - removes the resource limit even if it was specified in the workload spec.
+                                  - KEEP_LIMITS - keep existing resource limits. While limits provide stability predictability, they may restrict workloads that need to temporarily burst beyond their allocation.
+                                  - MULTIPLIER - used to calculate the resource limit. The final value is determined by multiplying the resource request by the specified factor.
+                                  - MAINTAIN_RATIO - maintains the original ratio between requests and limits.
+                                type: string
+                            type: object
+                          type: array
+                        lookBackPeriodSeconds:
+                          description: |-
+                            (Number) The look back period in seconds for the recommendation.
+                            The look back period in seconds for the recommendation.
+                          type: number
+                        managementOption:
+                          description: |-
+                            (String) Defines possible options for workload management.
+                            Disables management for a single resource when set to `READ_ONLY`. The resource will use its original workload template requests and limits. Supported value: `READ_ONLY`. Minimum required workload-autoscaler version: `v0.23.1`.
+                          type: string
+                        max:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Max values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        min:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Min values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        overhead:
+                          description: |-
+                            (Number) Overhead for the recommendation, e.g. 0.1 will result in 10% higher recommendation
+                            Overhead for the recommendation, e.g. `0.1` will result in 10% higher recommendation
+                          type: number
+                      type: object
+                    type: array
+                  downscaling:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        applyType:
+                          description: |-
+                            (String) Recommendation apply type.
+                            Defines the apply type to be used when downscaling.
+                            - IMMEDIATE - pods are restarted immediately when new recommendation is generated.
+                            - DEFERRED - pods are not restarted and recommendation values are applied during natural restarts only (new deployment, etc.)
+                          type: string
+                      type: object
+                    type: array
+                  excludedContainers:
+                    description: |-
+                      (List of String) Defines containers to be excluded from receiving recommendations. The containers are matched by exact name.
+                      Defines containers to be excluded from receiving recommendations. The containers are matched by exact name.
+                    items:
+                      type: string
+                    type: array
+                  hpaConverters:
+                    description: |-
+                      (Block List) Configuration for converting existing HPAs when VPA is the sole optimization. If HPA management is enabled, it takes precedence over this setting. (see below for nested schema)
+                      Configuration for converting existing HPAs when VPA is the sole optimization. If HPA management is enabled, it takes precedence over this setting.
+                    items:
+                      properties:
+                        type:
+                          description: |-
+                            (String) Defines apply theshold strategy type.
+                            HPA converter type. AVERAGE_VALUE_FROM_ORIGINAL_REQUESTS converts HPA utilization (%) targets to AverageValue using workload container requests.
+                          type: string
+                      type: object
+                    type: array
+                  jvm:
+                    description: |-
+                      (Block List, Max: 1) JVM optimization settings. (see below for nested schema)
+                      JVM optimization settings.
+                    items:
+                      properties:
+                        autoInstrument:
+                          description: |-
+                            (Boolean) When true, JMX exporter will be automatically injected into pods where JVM runtime is detected.
+                            When true, JMX exporter will be automatically injected into pods where JVM runtime is detected.
+                          type: boolean
+                        memory:
+                          description: |-
+                            (Block List, Min: 1, Max: 1) (see below for nested schema)
+                            JVM memory optimization settings.
+                          items:
+                            properties:
+                              optimization:
+                                description: |-
+                                  (Boolean) Defines whether JVM memory optimization is enabled. When enabled, JVM heap size will be adjusted based on JVM metrics, if available.
+                                  Defines whether JVM memory optimization is enabled. When enabled, JVM heap size will be adjusted based on JVM metrics, if available.
+                                type: boolean
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  managementOption:
+                    description: |-
+                      (String) Defines possible options for workload management.
+                      Defines possible options for workload management.
+                      - READ_ONLY - workload watched (metrics collected), but no actions performed by CAST AI.
+                      - MANAGED - workload watched (metrics collected), CAST AI may perform actions on the workload.
+                    type: string
+                  memory:
+                    description: '(Block List, Min: 1, Max: 1) (see below for nested
+                      schema)'
+                    items:
+                      properties:
+                        applyThreshold:
+                          description: |-
+                            (Number, Deprecated) The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                            The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                          type: number
+                        applyThresholdStrategy:
+                          description: |-
+                            (Block List, Max: 1) Resource apply threshold strategy settings. The default strategy is PERCENTAGE with percentage value set to 0.1. (see below for nested schema)
+                            Resource apply threshold strategy settings. The default strategy is `PERCENTAGE` with percentage value set to 0.1.
+                          items:
+                            properties:
+                              denominator:
+                                description: |-
+                                  (String) If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: string
+                              exponent:
+                                description: |-
+                                  (Number) The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  - if numerator is 0, denominator is 1, and exponent is 1, for 50 CPU we will pick 2% threshold
+                                  - if numerator is 0, denominator is 1, and exponent is 0.8, for 50 CPU we will pick 4.3% threshold
+                                  It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              numerator:
+                                description: |-
+                                  smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  The numerator affects vertical stretch of function used in adaptive threshold - smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              percentage:
+                                description: |-
+                                  (Number) Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                  Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                type: number
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines apply theshold strategy type.
+                                  - PERCENTAGE - recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                                  - DEFAULT_ADAPTIVE - will pick larger threshold percentage for small workloads and smaller percentage for large workloads.
+                                  - CUSTOM_ADAPTIVE - works in same way as DEFAULT_ADAPTIVE, but it allows to tweak parameters of adaptive threshold formula: percentage = numerator/(currentRequest + denominator)^exponent. This strategy is for advance use cases, we recommend to use DEFAULT_ADAPTIVE strategy.
+                                type: string
+                            type: object
+                          type: array
+                        args:
+                          description: |-
+                            i.e. for QUANTILE this should be a [0, 1] float. MAX doesn't accept any args
+                            The arguments for the function - i.e. for `QUANTILE` this should be a [0, 1] float. `MAX` doesn't accept any args
+                          items:
+                            type: string
+                          type: array
+                        constraints:
+                          description: |-
+                            (Block List, Max: 1) Defines min/max bounds for the recommendation using constraint strategies. (see below for nested schema)
+                            Defines min/max bounds for the recommendation using constraint strategies.
+                          items:
+                            properties:
+                              max:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                              min:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        function:
+                          description: |-
+                            (String) The function used to calculate the resource recommendation. Supported values: QUANTILE, MAX
+                            The function used to calculate the resource recommendation. Supported values: `QUANTILE`, `MAX`
+                          type: string
+                        limit:
+                          description: |-
+                            block:
+                            Resource limit settings
+                          items:
+                            properties:
+                              multiplier:
+                                description: |-
+                                  (Number) Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                  Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                type: number
+                              onlyIfOriginalExist:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+                                  When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+
+                                  This flag allows conditional limit management based on the original workload configuration.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              onlyIfOriginalLower:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+                                  When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+
+                                  This flag prevents reducing existing limits and ensures limits only increase when beneficial.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines limit strategy type.
+                                  - NO_LIMIT - removes the resource limit even if it was specified in the workload spec.
+                                  - KEEP_LIMITS - keep existing resource limits. While limits provide stability predictability, they may restrict workloads that need to temporarily burst beyond their allocation.
+                                  - MULTIPLIER - used to calculate the resource limit. The final value is determined by multiplying the resource request by the specified factor.
+                                  - MAINTAIN_RATIO - maintains the original ratio between requests and limits.
+                                type: string
+                            type: object
+                          type: array
+                        lookBackPeriodSeconds:
+                          description: |-
+                            (Number) The look back period in seconds for the recommendation.
+                            The look back period in seconds for the recommendation.
+                          type: number
+                        managementOption:
+                          description: |-
+                            (String) Defines possible options for workload management.
+                            Disables management for a single resource when set to `READ_ONLY`. The resource will use its original workload template requests and limits. Supported value: `READ_ONLY`. Minimum required workload-autoscaler version: `v0.23.1`.
+                          type: string
+                        max:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Max values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        min:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Min values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        overhead:
+                          description: |-
+                            (Number) Overhead for the recommendation, e.g. 0.1 will result in 10% higher recommendation
+                            Overhead for the recommendation, e.g. `0.1` will result in 10% higher recommendation
+                          type: number
+                      type: object
+                    type: array
+                  memoryEvent:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        applyType:
+                          description: |-
+                            (String) Recommendation apply type.
+                            Defines the apply type to be used when applying recommendation for memory related event.
+                            - IMMEDIATE - pods are restarted immediately when new recommendation is generated.
+                            - DEFERRED - pods are not restarted and recommendation values are applied during natural restarts only (new deployment, etc.)
+                          type: string
+                      type: object
+                    type: array
+                  name:
+                    description: |-
+                      (String) Scaling policy name
+                      Scaling policy name
+                    type: string
+                  predictiveScaling:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        cpu:
+                          description: |-
+                            (Block List, Min: 1, Max: 1) (see below for nested schema)
+                            Defines predictive scaling resource configuration.
+                          items:
+                            properties:
+                              enabled:
+                                description: |-
+                                  (Boolean) Defines if predictive scaling is enabled for resource.
+                                  Defines if predictive scaling is enabled for resource.
+                                type: boolean
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  rolloutBehavior:
+                    description: |-
+                      (Block List, Max: 1) Defines the rollout behavior used when applying recommendations. Prerequisites:
+                      Defines the rollout behavior used when applying recommendations. Prerequisites:
+                      - Applicable to Deployment resources that support running as multi-replica.
+                      - Deployment is running with single replica (replica count = 1).
+                      - Deployment's rollout strategy allows for downtime.
+                      - Recommendation apply type is "immediate".
+                      - Cluster has workload-autoscaler component version v0.35.3 or higher.
+                    items:
+                      properties:
+                        delaySeconds:
+                          description: |-
+                            (Number) Number of seconds to delay before applying the recommendation rollout. Must be between 0 and 3600.
+                            Number of seconds to delay before applying the recommendation rollout. Must be between 0 and 3600.
+                          type: number
+                        preferOneByOne:
+                          description: |-
+                            (Boolean) Defines if pods should be restarted one by one to avoid service disruption.
+                            Defines if pods should be restarted one by one to avoid service disruption.
+                          type: boolean
+                        type:
+                          description: |-
+                            (String) Defines apply theshold strategy type.
+                            Defines the rollout type to be used when applying recommendations.
+                            - NO_DISRUPTION - pods are restarted without causing service disruption.
+                            - UNSPECIFIED - rollout type is not specified.
+                          type: string
+                      type: object
+                    type: array
+                  startup:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        periodSeconds:
+                          description: |-
+                            (Number) Defines the duration (in seconds) during which elevated resource usage is expected at startup.
+                            When set, recommendations will be adjusted to disregard resource spikes within this period.
+                            If not specified, the workload will receive standard recommendations without startup considerations.
+                            Defines the duration (in seconds) during which elevated resource usage is expected at startup.
+                            When set, recommendations will be adjusted to disregard resource spikes within this period.
+                            If not specified, the workload will receive standard recommendations without startup considerations.
+                          type: number
+                        twoPhaseRecommendations:
+                          description: |-
+                            phase recommendations settings for the startup period. (see below for nested schema)
+                            Defines two-phase recommendations settings for the startup period.
+                          items:
+                            properties:
+                              enabled:
+                                description: |-
+                                  (Boolean) Defines if predictive scaling is enabled for resource.
+                                  Defines whether two-phase recommendations are enabled during startup.
+                                type: boolean
+                              requestsOnStartup:
+                                description: |-
+                                  (Block List, Max: 1) Defines the resource requests to use during startup. (see below for nested schema)
+                                  Defines the resource requests to use during startup.
+                                items:
+                                  properties:
+                                    cpuCores:
+                                      description: |-
+                                        (Number) CPU cores to request during startup.
+                                        CPU cores to request during startup.
+                                      type: number
+                                    memoryGib:
+                                      description: |-
+                                        (Number) Memory in GiB to request during startup.
+                                        Memory in GiB to request during startup.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  kind: ClusterProviderConfig
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  kind:
+                    description: Kind of the referenced object.
+                    type: string
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.applyType is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.applyType)
+                || (has(self.initProvider) && has(self.initProvider.applyType))'
+            - message: spec.forProvider.clusterId is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.clusterId)
+                || (has(self.initProvider) && has(self.initProvider.clusterId))'
+            - message: spec.forProvider.cpu is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.cpu)
+                || (has(self.initProvider) && has(self.initProvider.cpu))'
+            - message: spec.forProvider.managementOption is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.managementOption)
+                || (has(self.initProvider) && has(self.initProvider.managementOption))'
+            - message: spec.forProvider.memory is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.memory)
+                || (has(self.initProvider) && has(self.initProvider.memory))'
+            - message: spec.forProvider.name is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.name)
+                || (has(self.initProvider) && has(self.initProvider.name))'
+          status:
+            description: ScalingPolicyStatus defines the observed state of ScalingPolicy.
+            properties:
+              atProvider:
+                properties:
+                  anomalyDetection:
+                    description: |-
+                      (Block List, Max: 1) Defines anomaly detection settings for the scaling policy. (see below for nested schema)
+                      Defines anomaly detection settings for the scaling policy.
+                    items:
+                      properties:
+                        cpuPressure:
+                          description: |-
+                            (Block List, Max: 1) Configures CPU pressure anomaly detection thresholds. (see below for nested schema)
+                            Configures CPU pressure anomaly detection thresholds.
+                          items:
+                            properties:
+                              cpuStallThresholdPercentage:
+                                description: |-
+                                  100) that a pod must experience CPU pressure to be considered under pressure.
+                                  Percentage of time (0-100) that a pod must experience CPU pressure to be considered under pressure.
+                                type: number
+                              minPressuredPodPercentage:
+                                description: |-
+                                  100) of pods that must be experiencing pressure for the detector to trigger.
+                                  Percentage (0-100) of pods that must be experiencing pressure for the detector to trigger.
+                                type: number
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  antiAffinity:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        considerAntiAffinity:
+                          description: |-
+                            affinity should be considered when scaling the workload.
+                            If enabled, requiring host ports, or having anti-affinity on hostname will force all recommendations to be deferred.
+                            Defines if anti-affinity should be considered when scaling the workload.
+                            If enabled, requiring host ports, or having anti-affinity on hostname will force all recommendations to be deferred.
+                          type: boolean
+                      type: object
+                    type: array
+                  applyType:
+                    description: |-
+                      (String) Recommendation apply type.
+                      Recommendation apply type.
+                      - IMMEDIATE - pods are restarted immediately when new recommendation is generated.
+                      - DEFERRED - pods are not restarted and recommendation values are applied during natural restarts only (new deployment, etc.)
+                    type: string
+                  assignmentRules:
+                    description: |-
+                      (Block List) Allows defining conditions for automatically assigning workloads to this scaling policy. (see below for nested schema)
+                      Allows defining conditions for automatically assigning workloads to this scaling policy.
+                    items:
+                      properties:
+                        rules:
+                          description: '(Block List, Min: 1) (see below for nested
+                            schema)'
+                          items:
+                            properties:
+                              namespace:
+                                description: |-
+                                  (Block List, Max: 1) Allows assigning a scaling policy based on the workload's namespace. (see below for nested schema)
+                                  Allows assigning a scaling policy based on the workload's namespace.
+                                items:
+                                  properties:
+                                    labelsExpressions:
+                                      description: |-
+                                        (Block List) Defines matching by label selector requirements. (see below for nested schema)
+                                        Defines matching by label selector requirements.
+                                      items:
+                                        properties:
+                                          key:
+                                            description: |-
+                                              (String) The label key to match. Required for all operators except Regex and Contains. If not specified, it will search through all labels.
+                                              The label key to match. Required for all operators except `Regex` and `Contains`. If not specified, it will search through all labels.
+                                            type: string
+                                          operator:
+                                            description: |-
+                                              (String) The operator to use for matching the label.
+                                              The operator to use for matching the label.
+                                            type: string
+                                          values:
+                                            description: |-
+                                              (List of String) A list of values to match against the label key. It is required for In, NotIn, Regex, and Contains operators.
+                                              A list of values to match against the label key. It is required for `In`, `NotIn`, `Regex`, and `Contains` operators.
+                                            items:
+                                              type: string
+                                            type: array
+                                        type: object
+                                      type: array
+                                    names:
+                                      description: |-
+                                        (List of String) Defines matching by namespace names.
+                                        Defines matching by namespace names.
+                                      items:
+                                        type: string
+                                      type: array
+                                  type: object
+                                type: array
+                              workload:
+                                description: |-
+                                  (Block List, Max: 1) Allows assigning a scaling policy based on the workload's metadata. (see below for nested schema)
+                                  Allows assigning a scaling policy based on the workload's metadata.
+                                items:
+                                  properties:
+                                    gvk:
+                                      description: |-
+                                        (List of String) Group, version, and kind for Kubernetes resources. Format: kind[.version][.group].
+                                        It can be either:
+                                        Group, version, and kind for Kubernetes resources. Format: kind[.version][.group].
+                                        It can be either:
+                                        - only kind, e.g. "Deployment"
+                                        - group and kind: e.g."Deployment.apps"
+                                        - group, version and kind: e.g."Deployment.v1.apps"
+                                      items:
+                                        type: string
+                                      type: array
+                                    labelsExpressions:
+                                      description: |-
+                                        (Block List) Defines matching by label selector requirements. (see below for nested schema)
+                                        Defines matching by label selector requirements.
+                                      items:
+                                        properties:
+                                          key:
+                                            description: |-
+                                              (String) The label key to match. Required for all operators except Regex and Contains. If not specified, it will search through all labels.
+                                              The label key to match. Required for all operators except `Regex` and `Contains`. If not specified, it will search through all labels.
+                                            type: string
+                                          operator:
+                                            description: |-
+                                              (String) The operator to use for matching the label.
+                                              The operator to use for matching the label.
+                                            type: string
+                                          values:
+                                            description: |-
+                                              (List of String) A list of values to match against the label key. It is required for In, NotIn, Regex, and Contains operators.
+                                              A list of values to match against the label key. It is required for `In`, `NotIn`, `Regex`, and `Contains` operators.
+                                            items:
+                                              type: string
+                                            type: array
+                                        type: object
+                                      type: array
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  clusterId:
+                    description: |-
+                      (String) CAST AI cluster id
+                      CAST AI cluster id
+                    type: string
+                  confidence:
+                    description: |-
+                      (Block List, Max: 1) Defines the confidence settings for applying recommendations. (see below for nested schema)
+                      Defines the confidence settings for applying recommendations.
+                    items:
+                      properties:
+                        threshold:
+                          description: |-
+                            changing this value can cause applying less precise recommendations. Do not change the default unless you want to optimize with fewer data points (e.g., short-lived workloads).
+                            Defines the confidence threshold for applying recommendations. The smaller number indicates that we require fewer metrics data points to apply recommendations - changing this value can cause applying less precise recommendations. Do not change the default unless you want to optimize with fewer data points (e.g., short-lived workloads).
+                          type: number
+                      type: object
+                    type: array
+                  cpu:
+                    description: '(Block List, Min: 1, Max: 1) (see below for nested
+                      schema)'
+                    items:
+                      properties:
+                        applyThreshold:
+                          description: |-
+                            (Number, Deprecated) The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                            The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                          type: number
+                        applyThresholdStrategy:
+                          description: |-
+                            (Block List, Max: 1) Resource apply threshold strategy settings. The default strategy is PERCENTAGE with percentage value set to 0.1. (see below for nested schema)
+                            Resource apply threshold strategy settings. The default strategy is `PERCENTAGE` with percentage value set to 0.1.
+                          items:
+                            properties:
+                              denominator:
+                                description: |-
+                                  (String) If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: string
+                              exponent:
+                                description: |-
+                                  (Number) The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  - if numerator is 0, denominator is 1, and exponent is 1, for 50 CPU we will pick 2% threshold
+                                  - if numerator is 0, denominator is 1, and exponent is 0.8, for 50 CPU we will pick 4.3% threshold
+                                  It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              numerator:
+                                description: |-
+                                  smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  The numerator affects vertical stretch of function used in adaptive threshold - smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              percentage:
+                                description: |-
+                                  (Number) Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                  Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                type: number
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines apply theshold strategy type.
+                                  - PERCENTAGE - recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                                  - DEFAULT_ADAPTIVE - will pick larger threshold percentage for small workloads and smaller percentage for large workloads.
+                                  - CUSTOM_ADAPTIVE - works in same way as DEFAULT_ADAPTIVE, but it allows to tweak parameters of adaptive threshold formula: percentage = numerator/(currentRequest + denominator)^exponent. This strategy is for advance use cases, we recommend to use DEFAULT_ADAPTIVE strategy.
+                                type: string
+                            type: object
+                          type: array
+                        args:
+                          description: |-
+                            i.e. for QUANTILE this should be a [0, 1] float. MAX doesn't accept any args
+                            The arguments for the function - i.e. for `QUANTILE` this should be a [0, 1] float. `MAX` doesn't accept any args
+                          items:
+                            type: string
+                          type: array
+                        constraints:
+                          description: |-
+                            (Block List, Max: 1) Defines min/max bounds for the recommendation using constraint strategies. (see below for nested schema)
+                            Defines min/max bounds for the recommendation using constraint strategies.
+                          items:
+                            properties:
+                              max:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                              min:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        function:
+                          description: |-
+                            (String) The function used to calculate the resource recommendation. Supported values: QUANTILE, MAX
+                            The function used to calculate the resource recommendation. Supported values: `QUANTILE`, `MAX`
+                          type: string
+                        limit:
+                          description: |-
+                            block:
+                            Resource limit settings
+                          items:
+                            properties:
+                              multiplier:
+                                description: |-
+                                  (Number) Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                  Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                type: number
+                              onlyIfOriginalExist:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+                                  When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+
+                                  This flag allows conditional limit management based on the original workload configuration.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              onlyIfOriginalLower:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+                                  When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+
+                                  This flag prevents reducing existing limits and ensures limits only increase when beneficial.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines limit strategy type.
+                                  - NO_LIMIT - removes the resource limit even if it was specified in the workload spec.
+                                  - KEEP_LIMITS - keep existing resource limits. While limits provide stability predictability, they may restrict workloads that need to temporarily burst beyond their allocation.
+                                  - MULTIPLIER - used to calculate the resource limit. The final value is determined by multiplying the resource request by the specified factor.
+                                  - MAINTAIN_RATIO - maintains the original ratio between requests and limits.
+                                type: string
+                            type: object
+                          type: array
+                        lookBackPeriodSeconds:
+                          description: |-
+                            (Number) The look back period in seconds for the recommendation.
+                            The look back period in seconds for the recommendation.
+                          type: number
+                        managementOption:
+                          description: |-
+                            (String) Defines possible options for workload management.
+                            Disables management for a single resource when set to `READ_ONLY`. The resource will use its original workload template requests and limits. Supported value: `READ_ONLY`. Minimum required workload-autoscaler version: `v0.23.1`.
+                          type: string
+                        max:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Max values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        min:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Min values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        overhead:
+                          description: |-
+                            (Number) Overhead for the recommendation, e.g. 0.1 will result in 10% higher recommendation
+                            Overhead for the recommendation, e.g. `0.1` will result in 10% higher recommendation
+                          type: number
+                      type: object
+                    type: array
+                  downscaling:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        applyType:
+                          description: |-
+                            (String) Recommendation apply type.
+                            Defines the apply type to be used when downscaling.
+                            - IMMEDIATE - pods are restarted immediately when new recommendation is generated.
+                            - DEFERRED - pods are not restarted and recommendation values are applied during natural restarts only (new deployment, etc.)
+                          type: string
+                      type: object
+                    type: array
+                  excludedContainers:
+                    description: |-
+                      (List of String) Defines containers to be excluded from receiving recommendations. The containers are matched by exact name.
+                      Defines containers to be excluded from receiving recommendations. The containers are matched by exact name.
+                    items:
+                      type: string
+                    type: array
+                  hpaConverters:
+                    description: |-
+                      (Block List) Configuration for converting existing HPAs when VPA is the sole optimization. If HPA management is enabled, it takes precedence over this setting. (see below for nested schema)
+                      Configuration for converting existing HPAs when VPA is the sole optimization. If HPA management is enabled, it takes precedence over this setting.
+                    items:
+                      properties:
+                        type:
+                          description: |-
+                            (String) Defines apply theshold strategy type.
+                            HPA converter type. AVERAGE_VALUE_FROM_ORIGINAL_REQUESTS converts HPA utilization (%) targets to AverageValue using workload container requests.
+                          type: string
+                      type: object
+                    type: array
+                  id:
+                    description: (String) The ID of this resource.
+                    type: string
+                  jvm:
+                    description: |-
+                      (Block List, Max: 1) JVM optimization settings. (see below for nested schema)
+                      JVM optimization settings.
+                    items:
+                      properties:
+                        autoInstrument:
+                          description: |-
+                            (Boolean) When true, JMX exporter will be automatically injected into pods where JVM runtime is detected.
+                            When true, JMX exporter will be automatically injected into pods where JVM runtime is detected.
+                          type: boolean
+                        memory:
+                          description: |-
+                            (Block List, Min: 1, Max: 1) (see below for nested schema)
+                            JVM memory optimization settings.
+                          items:
+                            properties:
+                              optimization:
+                                description: |-
+                                  (Boolean) Defines whether JVM memory optimization is enabled. When enabled, JVM heap size will be adjusted based on JVM metrics, if available.
+                                  Defines whether JVM memory optimization is enabled. When enabled, JVM heap size will be adjusted based on JVM metrics, if available.
+                                type: boolean
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  managementOption:
+                    description: |-
+                      (String) Defines possible options for workload management.
+                      Defines possible options for workload management.
+                      - READ_ONLY - workload watched (metrics collected), but no actions performed by CAST AI.
+                      - MANAGED - workload watched (metrics collected), CAST AI may perform actions on the workload.
+                    type: string
+                  memory:
+                    description: '(Block List, Min: 1, Max: 1) (see below for nested
+                      schema)'
+                    items:
+                      properties:
+                        applyThreshold:
+                          description: |-
+                            (Number, Deprecated) The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                            The threshold of when to apply the recommendation. Recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                          type: number
+                        applyThresholdStrategy:
+                          description: |-
+                            (Block List, Max: 1) Resource apply threshold strategy settings. The default strategy is PERCENTAGE with percentage value set to 0.1. (see below for nested schema)
+                            Resource apply threshold strategy settings. The default strategy is `PERCENTAGE` with percentage value set to 0.1.
+                          items:
+                            properties:
+                              denominator:
+                                description: |-
+                                  (String) If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: string
+                              exponent:
+                                description: |-
+                                  (Number) The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:
+                                  - if numerator is 0, denominator is 1, and exponent is 1, for 50 CPU we will pick 2% threshold
+                                  - if numerator is 0, denominator is 1, and exponent is 0.8, for 50 CPU we will pick 4.3% threshold
+                                  It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              numerator:
+                                description: |-
+                                  smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                  The numerator affects vertical stretch of function used in adaptive threshold - smaller number will create smaller threshold.It must be defined for the CUSTOM_ADAPTIVE strategy.
+                                type: number
+                              percentage:
+                                description: |-
+                                  (Number) Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                  Percentage of a how much difference should there be between the current pod requests and the new recommendation. It must be defined for the PERCENTAGE strategy.
+                                type: number
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines apply theshold strategy type.
+                                  - PERCENTAGE - recommendation will be applied when diff of current requests and new recommendation is greater than set value
+                                  - DEFAULT_ADAPTIVE - will pick larger threshold percentage for small workloads and smaller percentage for large workloads.
+                                  - CUSTOM_ADAPTIVE - works in same way as DEFAULT_ADAPTIVE, but it allows to tweak parameters of adaptive threshold formula: percentage = numerator/(currentRequest + denominator)^exponent. This strategy is for advance use cases, we recommend to use DEFAULT_ADAPTIVE strategy.
+                                type: string
+                            type: object
+                          type: array
+                        args:
+                          description: |-
+                            i.e. for QUANTILE this should be a [0, 1] float. MAX doesn't accept any args
+                            The arguments for the function - i.e. for `QUANTILE` this should be a [0, 1] float. `MAX` doesn't accept any args
+                          items:
+                            type: string
+                          type: array
+                        constraints:
+                          description: |-
+                            (Block List, Max: 1) Defines min/max bounds for the recommendation using constraint strategies. (see below for nested schema)
+                            Defines min/max bounds for the recommendation using constraint strategies.
+                          items:
+                            properties:
+                              max:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                              min:
+                                description: this is in MiB, for CPU - this is in
+                                  cores.
+                                items:
+                                  properties:
+                                    constant:
+                                      description: |-
+                                        MiB, for CPU - cores.
+                                        Fixed bound value. For memory - MiB, for CPU - cores.
+                                      type: number
+                                    percentageOfOriginal:
+                                      description: |-
+                                        spec request.
+                                        Bound as a percentage of the original pod-spec request.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                        function:
+                          description: |-
+                            (String) The function used to calculate the resource recommendation. Supported values: QUANTILE, MAX
+                            The function used to calculate the resource recommendation. Supported values: `QUANTILE`, `MAX`
+                          type: string
+                        limit:
+                          description: |-
+                            block:
+                            Resource limit settings
+                          items:
+                            properties:
+                              multiplier:
+                                description: |-
+                                  (Number) Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                  Multiplier used to calculate the resource limit. It must be defined for the MULTIPLIER strategy.
+                                type: number
+                              onlyIfOriginalExist:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+                                  When set to true, limits will only be set if the workload originally had limits defined in its manifest.
+                                  If the original workload has no limits specified, no limits will be added.
+
+                                  This flag allows conditional limit management based on the original workload configuration.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              onlyIfOriginalLower:
+                                description: |-
+                                  (Boolean) When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+                                  When set to true, limits will only be updated if the original limits are lower than the calculated value (requests × multiplier).
+                                  If the original limits are already higher than the calculated value, they remain unchanged.
+
+                                  This flag prevents reducing existing limits and ensures limits only increase when beneficial.
+
+                                  Only applicable when the type is set to multiplier.
+                                type: boolean
+                              type:
+                                description: |-
+                                  (String) Defines apply theshold strategy type.
+                                  Defines limit strategy type.
+                                  - NO_LIMIT - removes the resource limit even if it was specified in the workload spec.
+                                  - KEEP_LIMITS - keep existing resource limits. While limits provide stability predictability, they may restrict workloads that need to temporarily burst beyond their allocation.
+                                  - MULTIPLIER - used to calculate the resource limit. The final value is determined by multiplying the resource request by the specified factor.
+                                  - MAINTAIN_RATIO - maintains the original ratio between requests and limits.
+                                type: string
+                            type: object
+                          type: array
+                        lookBackPeriodSeconds:
+                          description: |-
+                            (Number) The look back period in seconds for the recommendation.
+                            The look back period in seconds for the recommendation.
+                          type: number
+                        managementOption:
+                          description: |-
+                            (String) Defines possible options for workload management.
+                            Disables management for a single resource when set to `READ_ONLY`. The resource will use its original workload template requests and limits. Supported value: `READ_ONLY`. Minimum required workload-autoscaler version: `v0.23.1`.
+                          type: string
+                        max:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Max values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        min:
+                          description: |-
+                            this is in MiB, for CPU - this is in cores.
+                            Min values for the recommendation, applies to every container. For memory - this is in MiB, for CPU - this is in cores.
+                          type: number
+                        overhead:
+                          description: |-
+                            (Number) Overhead for the recommendation, e.g. 0.1 will result in 10% higher recommendation
+                            Overhead for the recommendation, e.g. `0.1` will result in 10% higher recommendation
+                          type: number
+                      type: object
+                    type: array
+                  memoryEvent:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        applyType:
+                          description: |-
+                            (String) Recommendation apply type.
+                            Defines the apply type to be used when applying recommendation for memory related event.
+                            - IMMEDIATE - pods are restarted immediately when new recommendation is generated.
+                            - DEFERRED - pods are not restarted and recommendation values are applied during natural restarts only (new deployment, etc.)
+                          type: string
+                      type: object
+                    type: array
+                  name:
+                    description: |-
+                      (String) Scaling policy name
+                      Scaling policy name
+                    type: string
+                  predictiveScaling:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        cpu:
+                          description: |-
+                            (Block List, Min: 1, Max: 1) (see below for nested schema)
+                            Defines predictive scaling resource configuration.
+                          items:
+                            properties:
+                              enabled:
+                                description: |-
+                                  (Boolean) Defines if predictive scaling is enabled for resource.
+                                  Defines if predictive scaling is enabled for resource.
+                                type: boolean
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                  rolloutBehavior:
+                    description: |-
+                      (Block List, Max: 1) Defines the rollout behavior used when applying recommendations. Prerequisites:
+                      Defines the rollout behavior used when applying recommendations. Prerequisites:
+                      - Applicable to Deployment resources that support running as multi-replica.
+                      - Deployment is running with single replica (replica count = 1).
+                      - Deployment's rollout strategy allows for downtime.
+                      - Recommendation apply type is "immediate".
+                      - Cluster has workload-autoscaler component version v0.35.3 or higher.
+                    items:
+                      properties:
+                        delaySeconds:
+                          description: |-
+                            (Number) Number of seconds to delay before applying the recommendation rollout. Must be between 0 and 3600.
+                            Number of seconds to delay before applying the recommendation rollout. Must be between 0 and 3600.
+                          type: number
+                        preferOneByOne:
+                          description: |-
+                            (Boolean) Defines if pods should be restarted one by one to avoid service disruption.
+                            Defines if pods should be restarted one by one to avoid service disruption.
+                          type: boolean
+                        type:
+                          description: |-
+                            (String) Defines apply theshold strategy type.
+                            Defines the rollout type to be used when applying recommendations.
+                            - NO_DISRUPTION - pods are restarted without causing service disruption.
+                            - UNSPECIFIED - rollout type is not specified.
+                          type: string
+                      type: object
+                    type: array
+                  startup:
+                    description: '(Block List, Max: 1) (see below for nested schema)'
+                    items:
+                      properties:
+                        periodSeconds:
+                          description: |-
+                            (Number) Defines the duration (in seconds) during which elevated resource usage is expected at startup.
+                            When set, recommendations will be adjusted to disregard resource spikes within this period.
+                            If not specified, the workload will receive standard recommendations without startup considerations.
+                            Defines the duration (in seconds) during which elevated resource usage is expected at startup.
+                            When set, recommendations will be adjusted to disregard resource spikes within this period.
+                            If not specified, the workload will receive standard recommendations without startup considerations.
+                          type: number
+                        twoPhaseRecommendations:
+                          description: |-
+                            phase recommendations settings for the startup period. (see below for nested schema)
+                            Defines two-phase recommendations settings for the startup period.
+                          items:
+                            properties:
+                              enabled:
+                                description: |-
+                                  (Boolean) Defines if predictive scaling is enabled for resource.
+                                  Defines whether two-phase recommendations are enabled during startup.
+                                type: boolean
+                              requestsOnStartup:
+                                description: |-
+                                  (Block List, Max: 1) Defines the resource requests to use during startup. (see below for nested schema)
+                                  Defines the resource requests to use during startup.
+                                items:
+                                  properties:
+                                    cpuCores:
+                                      description: |-
+                                        (Number) CPU cores to request during startup.
+                                        CPU cores to request during startup.
+                                      type: number
+                                    memoryGib:
+                                      description: |-
+                                        (Number) Memory in GiB to request during startup.
+                                        Memory in GiB to request during startup.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
+                      type: object
+                    type: array
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

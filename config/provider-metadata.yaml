@@ -1570,6 +1570,7 @@ resources:
               references:
                 cluster_id: castai_eks_cluster.test.id
                 eks.instance_profile_arn: aws_iam_instance_profile.test.arn
+                eks.security_groups: aws_security_group.test.id
             - name: gke
               manifest: |-
                 {

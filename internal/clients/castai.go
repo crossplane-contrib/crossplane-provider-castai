@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
+	"regexp"
 	"strings"
 
 	"github.com/castai/terraform-provider-castai/castai"
@@ -39,8 +40,7 @@ const (
 	errNotTerraformed        = "managed resource is not a Terraformed resource"
 	errNamespacedSource      = "a namespaced ProviderConfig only supports the Secret credentials source"
 	errNamespacedNoToken     = "the credentials of a namespaced ProviderConfig must contain a non-empty api_token"
-	errNamespacedAPIURL      = "the api_url of a namespaced ProviderConfig must be an https URL on a cast.ai host"
-	castaiDomain             = "cast.ai"
+	errNamespacedAPIURL      = "the api_url of a namespaced ProviderConfig must be an https URL on api.cast.ai or api.<region>.cast.ai"
 	apiToken                 = "api_token"
 	apiURL                   = "api_url"
 )
@@ -147,15 +147,22 @@ func usesNamespacedProviderConfig(mg resource.Managed) bool {
 	return ref != nil && ref.Kind == namespacedv1beta1.ProviderConfigKind
 }
 
+// castaiAPIHost matches the hosts of the CAST AI API: api.cast.ai and the
+// regional api.<region>.cast.ai. IP literals, IPv6 zones and other cast.ai
+// hosts do not match.
+var castaiAPIHost = regexp.MustCompile(`^api\.([a-z0-9-]+\.)?cast\.ai$`)
+
 // checkNamespacedCredentials checks the credentials of a namespaced
 // ProviderConfig, which users of a single namespace control.
 //
 // The token must be their own: the upstream provider replaces a missing or
 // empty token with CASTAI_API_TOKEN from the provider pod's environment. The
-// API URL, when set, must be an https URL on a cast.ai host, so that neither
-// that token nor any secret the provider reads on the namespace's behalf is
-// sent to a server of the namespace's choosing. Without an API URL the
-// upstream provider uses CASTAI_API_URL from the provider pod, or the default.
+// API URL, when set, must be an https URL on a CAST AI API host, so that
+// neither that token nor any secret the provider reads on the namespace's
+// behalf is sent to a server of the namespace's choosing, and so that the
+// provider cannot be made to connect to other hosts its pod can reach.
+// Without an API URL the upstream provider uses CASTAI_API_URL from the
+// provider pod, or the default.
 func checkNamespacedCredentials(creds map[string]string) error {
 	if strings.TrimSpace(creds[apiToken]) == "" {
 		return errors.New(errNamespacedNoToken)
@@ -168,8 +175,7 @@ func checkNamespacedCredentials(creds map[string]string) error {
 	if err != nil || u.Scheme != "https" || u.User != nil {
 		return errors.New(errNamespacedAPIURL)
 	}
-	host := strings.ToLower(u.Hostname())
-	if host != castaiDomain && !strings.HasSuffix(host, "."+castaiDomain) {
+	if !castaiAPIHost.MatchString(strings.ToLower(u.Hostname())) {
 		return errors.New(errNamespacedAPIURL)
 	}
 	return nil

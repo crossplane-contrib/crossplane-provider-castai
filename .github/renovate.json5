@@ -9,6 +9,24 @@
   "prConcurrentLimit": 5,
   "baseBranches": ["main"],
   "labels": ["automated"],
+  "packageRules": [
+    {
+      // The CAST AI Terraform provider is compiled in, pinned to the commit
+      // of the release tag that `make generate` takes from
+      // TERRAFORM_PROVIDER_VERSION. The custom manager below bumps that
+      // variable; the Go module must not move on its own.
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["github.com/castai/terraform-provider-castai"],
+      "enabled": false
+    },
+    {
+      // Held at the last commit that builds with Kubernetes 0.35, which
+      // controller-runtime 0.23 needs. Move it together with those.
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["github.com/crossplane/crossplane-tools"],
+      "enabled": false
+    }
+  ],
   // only possible in self-hosted renovate instances
   // "postUpgradeTasks": {
   //   "commands": ["make submodules", "make generate"],

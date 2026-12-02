@@ -19,6 +19,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -51,6 +52,7 @@ import (
 	"github.com/crossplane-contrib/crossplane-provider-castai/config"
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 	tjresource "github.com/crossplane/upjet/v2/pkg/resource"
+	"github.com/crossplane/upjet/v2/pkg/terraform"
 )
 
 // restartManager is the part of a controller manager the reconciler uses.
@@ -147,18 +149,49 @@ forProvider:
       enabled: true
 `
 
+// callbackCounter wraps Upjet's API callbacks and counts the ones that have
+// finished. Upjet marks an asynchronous operation as ended before it runs the
+// callback, which writes the resource's status. Waiting for the callback keeps
+// the next reconcile from reading the resource just before that write, which
+// would make it fail to remove the finalizer with a conflict.
+type callbackCounter struct {
+	inner     *tjcontroller.APICallbacks
+	done      atomic.Int64
+	expected  int64
+	lastStart time.Time
+}
+
+func (c *callbackCounter) count(fn terraform.CallbackFn) terraform.CallbackFn {
+	return func(err error, ctx context.Context) error {
+		defer c.done.Add(1)
+		return fn(err, ctx)
+	}
+}
+
+func (c *callbackCounter) Create(n types.NamespacedName, requestReconcile bool) terraform.CallbackFn {
+	return c.count(c.inner.Create(n, requestReconcile))
+}
+
+func (c *callbackCounter) Update(n types.NamespacedName, requestReconcile bool) terraform.CallbackFn {
+	return c.count(c.inner.Update(n, requestReconcile))
+}
+
+func (c *callbackCounter) Destroy(n types.NamespacedName, requestReconcile bool) terraform.CallbackFn {
+	return c.count(c.inner.Destroy(n, requestReconcile))
+}
+
 // rebalancingScheduleReconciler builds the reconciler the generated controller builds, with
 // the provider's own initializers, setup and connector.
-func rebalancingScheduleReconciler(mgr restartManager, p *ujconfig.Provider, gvk schema.GroupVersionKind, ots *tjcontroller.OperationTrackerStore) reconcile.Reconciler {
+func rebalancingScheduleReconciler(mgr restartManager, p *ujconfig.Provider, gvk schema.GroupVersionKind, ots *tjcontroller.OperationTrackerStore, cb *callbackCounter) reconcile.Reconciler {
 	inits := make(managed.InitializerChain, 0, len(p.Resources["castai_rebalancing_schedule"].InitializerFns))
 	for _, i := range p.Resources["castai_rebalancing_schedule"].InitializerFns {
 		inits = append(inits, i(mgr.GetClient()))
 	}
-	ac := tjcontroller.NewAPICallbacks(mgr, xpresource.ManagedKind(gvk), tjcontroller.WithStatusUpdates(false))
+	cb.inner = tjcontroller.NewAPICallbacks(mgr, xpresource.ManagedKind(gvk), tjcontroller.WithStatusUpdates(false))
 	return managed.NewReconciler(mgr, xpresource.ManagedKind(gvk),
 		managed.WithExternalConnector(tjcontroller.NewTerraformPluginSDKAsyncConnector(mgr.GetClient(), ots, TerraformSetupBuilder("9.22.0"), p.Resources["castai_rebalancing_schedule"],
 			tjcontroller.WithTerraformPluginSDKAsyncLogger(logging.NewNopLogger()),
-			tjcontroller.WithTerraformPluginSDKAsyncCallbackProvider(ac),
+			tjcontroller.WithTerraformPluginSDKAsyncCallbackProvider(cb),
 			tjcontroller.WithTerraformPluginSDKAsyncManagementPolicies(true))),
 		managed.WithFinalizer(tjcontroller.NewOperationTrackerFinalizer(ots, xpresource.NewAPIFinalizer(mgr.GetClient(), managed.FinalizerName))),
 		managed.WithTimeout(3*time.Minute),
@@ -243,7 +276,7 @@ func TestLifecycleAcrossRestart(t *testing.T) {
 					}
 					return cur, true
 				}
-				run := func(r reconcile.Reconciler, ots *tjcontroller.OperationTrackerStore, n int, label string) {
+				run := func(r reconcile.Reconciler, ots *tjcontroller.OperationTrackerStore, cb *callbackCounter, n int, label string) {
 					for i := 0; i < n; i++ {
 						_, err := r.Reconcile(context.Background(), req)
 						if cur, ok := get(); ok {
@@ -251,6 +284,19 @@ func TestLifecycleAcrossRestart(t *testing.T) {
 							for j := 0; j < 300 && tr.LastOperation.IsRunning(); j++ {
 								time.Sleep(10 * time.Millisecond)
 							}
+							// An operation that started in this reconcile
+							// ends with a callback; wait for it too. Observe
+							// clears a finished operation, and StartTime may
+							// only be read while one is recorded.
+							if tr.LastOperation.IsEnded() {
+								if st := tr.LastOperation.StartTime(); st.After(cb.lastStart) {
+									cb.lastStart = st
+									cb.expected++
+								}
+							}
+						}
+						for j := 0; j < 300 && cb.done.Load() < cb.expected; j++ {
+							time.Sleep(10 * time.Millisecond)
 						}
 						c, d, live, puts := api.counts()
 						name := "<gone>"
@@ -261,8 +307,8 @@ func TestLifecycleAcrossRestart(t *testing.T) {
 					}
 				}
 
-				ots1 := tjcontroller.NewOperationStore(logging.NewNopLogger())
-				run(rebalancingScheduleReconciler(mgr, p, gvk, ots1), ots1, 4, "process 1")
+				ots1, cb1 := tjcontroller.NewOperationStore(logging.NewNopLogger()), &callbackCounter{}
+				run(rebalancingScheduleReconciler(mgr, p, gvk, ots1, cb1), ots1, cb1, 4, "process 1")
 
 				// Restart long after the create: no tracker, grace period over.
 				cur, _ := get()
@@ -271,15 +317,15 @@ func TestLifecycleAcrossRestart(t *testing.T) {
 				if err := kube.Update(context.Background(), cur); err != nil {
 					t.Fatal(err)
 				}
-				ots2 := tjcontroller.NewOperationStore(logging.NewNopLogger())
-				r2 := rebalancingScheduleReconciler(mgr, p, gvk, ots2)
-				run(r2, ots2, 3, "process 2")
+				ots2, cb2 := tjcontroller.NewOperationStore(logging.NewNopLogger()), &callbackCounter{}
+				r2 := rebalancingScheduleReconciler(mgr, p, gvk, ots2, cb2)
+				run(r2, ots2, cb2, 3, "process 2")
 
 				cur, _ = get()
 				if err := kube.Delete(context.Background(), cur); err != nil {
 					t.Fatal(err)
 				}
-				run(r2, ots2, 4, "deleting")
+				run(r2, ots2, cb2, 4, "deleting")
 
 				c, d, live, puts := api.counts()
 				_, exists := get()

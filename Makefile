@@ -11,7 +11,7 @@ export TERRAFORM_VERSION ?= 1.5.7
 
 export TERRAFORM_PROVIDER_SOURCE ?= castai/castai
 export TERRAFORM_PROVIDER_REPO ?= https://github.com/castai/terraform-provider-castai
-export TERRAFORM_PROVIDER_VERSION ?= 9.22.0
+export TERRAFORM_PROVIDER_VERSION ?= 9.27.0
 export TERRAFORM_PROVIDER_GO_MODULE ?= github.com/castai/terraform-provider-castai
 export TERRAFORM_DOCS_PATH ?= docs/resources
 

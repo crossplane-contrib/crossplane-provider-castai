@@ -1,4 +1,4 @@
-FROM alpine:3.22.8
+FROM alpine:3.25.0
 RUN apk --no-cache upgrade && apk --no-cache add ca-certificates bash
 
 ARG TARGETOS

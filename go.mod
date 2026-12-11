@@ -4,7 +4,7 @@ go 1.26.8
 
 require (
 	dario.cat/mergo v1.0.2
-	github.com/castai/terraform-provider-castai v1.3.5-0.20261120081206-f0d21eec4af8
+	github.com/castai/terraform-provider-castai v1.3.5-0.20261127095719-f37ef051f46f
 	github.com/crossplane/crossplane-runtime/v2 v2.4.4
 	github.com/crossplane/crossplane-tools v0.0.0-20260719174105-143db97a7fb5
 	github.com/crossplane/crossplane/apis/v2 v2.4.1

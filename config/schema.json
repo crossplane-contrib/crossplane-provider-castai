@@ -2864,7 +2864,7 @@
               },
               "control_plane_mode": {
                 "type": "string",
-                "description": "The mode of control plane inside edge location. Valid values: DEDICATED, SHARED.",
+                "description": "The mode of control plane inside edge location. Valid values: DEDICATED, SHARED, NATIVE.",
                 "description_kind": "plain",
                 "optional": true,
                 "computed": true
@@ -3054,7 +3054,7 @@
                     }
                   },
                   "description_kind": "plain",
-                  "description": "Control plane configuration. Only valid when control_plane_mode is SHARED."
+                  "description": "Control plane configuration. Only valid when control_plane_mode is SHARED; must be unset for DEDICATED and NATIVE."
                 },
                 "nesting_mode": "single",
                 "min_items": 0,
@@ -3243,6 +3243,24 @@
               "networking": {
                 "block": {
                   "attributes": {
+                    "external_cidr": {
+                      "type": "string",
+                      "description": "External CIDR used by Liqo on the edge cluster. Defaults to 10.70.0.0/16 when omitted. Immutable after creation.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "pod_cidr": {
+                      "type": "string",
+                      "description": "Pod network range of the edge cluster. Defaults to the k0s default (10.244.0.0/16) when omitted. Immutable after creation.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "service_cidr": {
+                      "type": "string",
+                      "description": "Service network range of the edge cluster. Defaults to the k0s default (10.96.0.0/12) when omitted. Immutable after creation.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
                     "tunneled_cidrs": {
                       "type": [
                         "list",
@@ -6300,15 +6318,21 @@
                   "attributes": {
                     "omni_agent_version": {
                       "type": "string",
-                      "description": "Version of the omni agent running on the cluster.",
+                      "description": "Version of the omni agent running on the cluster. Required for OMNI_AGENT and omitted for OMNI_CONNECT.",
                       "description_kind": "plain",
-                      "required": true
+                      "optional": true
                     },
                     "pod_cidr": {
                       "type": "string",
                       "description": "Pod CIDR of the cluster.",
                       "description_kind": "plain",
                       "required": true
+                    },
+                    "provisioning_mode": {
+                      "type": "string",
+                      "description": "Provisioning component used by the cluster: OMNI_AGENT or OMNI_CONNECT. Omit to preserve legacy OMNI_AGENT behavior.",
+                      "description_kind": "plain",
+                      "optional": true
                     }
                   },
                   "description_kind": "plain",
@@ -8513,6 +8537,22 @@
                         "description_kind": "plain"
                       },
                       "max_items": 1
+                    },
+                    "infinite_memory_scaling": {
+                      "nesting_mode": "list",
+                      "block": {
+                        "attributes": {
+                          "enabled": {
+                            "type": "bool",
+                            "description": "Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.",
+                            "description_kind": "plain",
+                            "optional": true
+                          }
+                        },
+                        "description": "Configures the infinite memory scaling detector. When enabled, the detection is performed for workloads using this scaling policy. Omitting the block leaves the setting to the API default; set enabled = false to opt out explicitly.",
+                        "description_kind": "plain"
+                      },
+                      "max_items": 1
                     }
                   },
                   "description": "Defines anomaly detection settings for the scaling policy.",
@@ -10333,6 +10373,15 @@
                           {
                             "cpu_stall_threshold_percentage": "number",
                             "min_pressured_pod_percentage": "number"
+                          }
+                        ]
+                      ],
+                      "infinite_memory_scaling": [
+                        "list",
+                        [
+                          "object",
+                          {
+                            "enabled": "bool"
                           }
                         ]
                       ]

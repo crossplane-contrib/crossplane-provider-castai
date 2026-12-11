@@ -17,3 +17,4 @@ spec:
         name: example-application-password
     emailDomain: aad_connection@test.com
     name: aad_connection
+    organization_id: ${var.organization_id}

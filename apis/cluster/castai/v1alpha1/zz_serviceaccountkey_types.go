@@ -69,7 +69,7 @@ type ServiceAccountKeyObservation struct {
 	// ID of the service account.
 	ServiceAccountID *string `json:"serviceAccountId,omitempty" tf:"service_account_id,omitempty"`
 
-	// (String) The token of the service account key used for authentication.
+	// (String, Sensitive) The token of the service account key used for authentication.
 	// The token of the service account key used for authentication.
 	Token *string `json:"token,omitempty" tf:"token,omitempty"`
 }

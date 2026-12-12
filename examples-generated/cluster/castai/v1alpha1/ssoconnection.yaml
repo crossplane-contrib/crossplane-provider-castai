@@ -17,3 +17,4 @@ spec:
         namespace: upbound-system
     emailDomain: aad_connection@test.com
     name: aad_connection
+    organization_id: ${var.organization_id}

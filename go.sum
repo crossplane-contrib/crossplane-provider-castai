@@ -40,8 +40,8 @@ github.com/blang/semver/v4 v4.0.0/go.mod h1:IbckMUScFkM3pff0VJDNKRiT6TG/YpiHIM2y
 github.com/bmatcuk/doublestar v1.1.1/go.mod h1:UD6OnuiIn0yFxxA2le/rnRU1G4RaI4UvFv1sNto9p6w=
 github.com/bufbuild/protocompile v0.14.1 h1:iA73zAf/fyljNjQKwYzUHD6AD4R8KMasmwa/FBatYVw=
 github.com/bufbuild/protocompile v0.14.1/go.mod h1:ppVdAIhbr2H8asPk6k4pY7t9zB1OU5DoEw9xY/FUi1c=
-github.com/castai/terraform-provider-castai v1.3.5-0.20261120081206-f0d21eec4af8 h1:Toa/6me1LB2GzR7/dt+DMh+RJCIucRiLLB8OaU2ouEg=
-github.com/castai/terraform-provider-castai v1.3.5-0.20261120081206-f0d21eec4af8/go.mod h1:sEY9Gl/1lA3Xih5yEwTWk5YssCYb3nGxs1Va2CvPEts=
+github.com/castai/terraform-provider-castai v1.3.5-0.20261127095719-f37ef051f46f h1:vtJrOuhwkhJz0SfTuO+hLUfm5jWCY2HBh9p1kB2p19c=
+github.com/castai/terraform-provider-castai v1.3.5-0.20261127095719-f37ef051f46f/go.mod h1:sEY9Gl/1lA3Xih5yEwTWk5YssCYb3nGxs1Va2CvPEts=
 github.com/cenkalti/backoff/v4 v4.3.0 h1:MyRJ/UdXutAwSAT+s3wNd7MfTIcy71VQueUuFK343L8=
 github.com/cenkalti/backoff/v4 v4.3.0/go.mod h1:Y3VNntkOUPxTVeUxJ/G5vcM//AlwfmyYozVcomhLiZE=
 github.com/cenkalti/backoff/v5 v5.0.3 h1:ZN+IMa753KfX5hd8vVaMixjnqRZ3y8CuJKRKj1xcsSM=

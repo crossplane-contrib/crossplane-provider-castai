@@ -20,4 +20,4 @@ This provider includes the [CAST AI Terraform provider](https://github.com/casta
 
 ## Supported versions
 
-Security fixes are released for the latest release only.
+Security fixes are released for the latest release only. Once v1.0.0 is released, v0.x releases no longer receive security fixes.

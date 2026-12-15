@@ -7,13 +7,18 @@ CastAI API.
 
 ## Getting Started
 
-Install the provider by using the following command after changing the image tag
-to the [latest release](https://marketplace.upbound.io/providers/crossplane-contrib/crossplane-provider-castai):
-```
-up ctp provider install crossplane-contrib/crossplane-provider-castai:v0.43.0
-```
+### Which version to install
 
-Alternatively, you can use declarative installation:
+| Provider version | Crossplane | Notes |
+|---|---|---|
+| v1.0.0-rc.1 | v2 | Release candidate for v1.0.0. Has cluster-scoped and namespaced kinds. |
+| v0.44.0 | v1 | Latest stable release, and the last one for Crossplane v1. It gets no further releases, and no security fixes once v1.0.0 is out. |
+
+Versions are listed on the [releases page](https://github.com/crossplane-contrib/crossplane-provider-castai/releases).
+
+### Install
+
+Replace `<version>` with the version you chose above:
 ```
 cat <<EOF | kubectl apply -f -
 apiVersion: pkg.crossplane.io/v1
@@ -21,9 +26,52 @@ kind: Provider
 metadata:
   name: crossplane-provider-castai
 spec:
-  package: xpkg.upbound.io/crossplane-contrib/crossplane-provider-castai:v0.43.0
+  package: xpkg.upbound.io/crossplane-contrib/crossplane-provider-castai:<version>
 EOF
 ```
+
+### Configure credentials
+
+The provider authenticates with a CAST AI API key. Store it in a secret in the
+namespace Crossplane runs in (`crossplane-system` by default):
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: castai-creds
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  credentials: |
+    {
+      "api_token": "<your CAST AI API key>"
+    }
+```
+
+`api_url` can be set next to `api_token`. It is optional. When it is not set,
+the provider pod's `CASTAI_API_URL` is used, and `https://api.cast.ai` if that
+is not set either.
+
+Then create a provider config that points at the secret. Which kind you need
+depends on the resources you create:
+
+| You create | API group | Provider config | Example |
+|---|---|---|---|
+| Cluster-scoped resources | `castai.upbound.io` | `ProviderConfig` (cluster-scoped) | [providerconfig.yaml](examples/providerconfig/providerconfig.yaml) |
+| Namespaced resources, one set of credentials | `castai.m.upbound.io` | `ClusterProviderConfig` | [clusterproviderconfig.yaml](examples/providerconfig/clusterproviderconfig.yaml) |
+| Namespaced resources, credentials per namespace | `castai.m.upbound.io` | `ProviderConfig` (namespaced) | [providerconfig-namespaced.yaml](examples/providerconfig/providerconfig-namespaced.yaml) |
+
+The examples use the `upbound-system` namespace. Change it to the namespace of
+your secret.
+
+- A namespaced resource that does not set `spec.providerConfigRef` uses the
+  `ClusterProviderConfig` named `default`.
+- A namespaced `ProviderConfig` accepts only the `Secret` source and always
+  reads the secret from its own namespace. The secret must contain a non-empty
+  `api_token`. If `api_url` is set, it must be an `https` URL on `api.cast.ai`
+  or `api.<region>.cast.ai`.
+
+### Debug logging
 
 To run the provider with debug logging, create a `DeploymentRuntimeConfig` and
 reference it from the `Provider` via `spec.runtimeConfigRef`:
@@ -49,7 +97,7 @@ kind: Provider
 metadata:
   name: crossplane-provider-castai
 spec:
-  package: xpkg.upbound.io/crossplane-contrib/crossplane-provider-castai:v0.43.0
+  package: xpkg.upbound.io/crossplane-contrib/crossplane-provider-castai:<version>
   runtimeConfigRef:
     name: debug-config
 EOF
@@ -119,8 +167,13 @@ To regenerate the Crossplane provider against a new version of the
 3. **Regenerate**:
 
    ```console
+   rm -rf .work/castai/castai
    make generate
    ```
+
+   Delete `.work/castai/castai` first, as shown. The Makefile clones the
+   upstream docs only when that directory is missing, so a clone left over
+   from another version would otherwise be reused.
 
    This pins the `github.com/castai/terraform-provider-castai` Go module to
    the commit of the new release tag (`make go.mod.tfprovider`), runs

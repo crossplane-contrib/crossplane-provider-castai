@@ -395,21 +395,18 @@ type HpaConvertersParameters struct {
 
 type InfiniteMemoryScalingInitParameters struct {
 
-	// (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	// Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 }
 
 type InfiniteMemoryScalingObservation struct {
 
-	// (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	// Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 }
 
 type InfiniteMemoryScalingParameters struct {
 
-	// (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	// Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	// +kubebuilder:validation:Optional
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
@@ -994,21 +991,18 @@ type NamespaceParameters struct {
 
 type PredictiveScalingCPUInitParameters struct {
 
-	// (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	// Defines if predictive scaling is enabled for resource.
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 }
 
 type PredictiveScalingCPUObservation struct {
 
-	// (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	// Defines if predictive scaling is enabled for resource.
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 }
 
 type PredictiveScalingCPUParameters struct {
 
-	// (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	// Defines if predictive scaling is enabled for resource.
 	// +kubebuilder:validation:Optional
 	Enabled *bool `json:"enabled" tf:"enabled,omitempty"`
@@ -1815,7 +1809,6 @@ type StartupParameters struct {
 
 type TwoPhaseRecommendationsInitParameters struct {
 
-	// (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	// Defines whether two-phase recommendations are enabled during startup.
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 
@@ -1826,7 +1819,6 @@ type TwoPhaseRecommendationsInitParameters struct {
 
 type TwoPhaseRecommendationsObservation struct {
 
-	// (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	// Defines whether two-phase recommendations are enabled during startup.
 	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 
@@ -1837,7 +1829,6 @@ type TwoPhaseRecommendationsObservation struct {
 
 type TwoPhaseRecommendationsParameters struct {
 
-	// (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
 	// Defines whether two-phase recommendations are enabled during startup.
 	// +kubebuilder:validation:Optional
 	Enabled *bool `json:"enabled" tf:"enabled,omitempty"`

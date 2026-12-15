@@ -16,5 +16,11 @@ func Configure(p *config.Provider) {
 			// into spec.forProvider and no longer follows the API default.
 			IgnoredFields: []string{"anomaly_detection.infinite_memory_scaling"},
 		}
+		// The scraped Terraform docs have a single flat "enabled" entry for this
+		// resource, and Upjet applies it to every field named enabled. Drop it
+		// so that each field keeps only its own schema description.
+		if r.MetaResource != nil {
+			delete(r.MetaResource.ArgumentDocs, "enabled")
+		}
 	})
 }

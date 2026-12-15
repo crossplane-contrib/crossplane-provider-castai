@@ -90,9 +90,9 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
-                                  Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
+                                description: Opts the workload into infinite memory
+                                  scaling detection. When false, the detector skips
+                                  this workload. Defaults to true.
                                 type: boolean
                             type: object
                           type: array
@@ -679,9 +679,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
-                                  Defines if predictive scaling is enabled for resource.
+                                description: Defines if predictive scaling is enabled
+                                  for resource.
                                 type: boolean
                             type: object
                           type: array
@@ -737,9 +736,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
-                                  Defines whether two-phase recommendations are enabled during startup.
+                                description: Defines whether two-phase recommendations
+                                  are enabled during startup.
                                 type: boolean
                               requestsOnStartup:
                                 description: |-
@@ -808,9 +806,9 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
-                                  Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
+                                description: Opts the workload into infinite memory
+                                  scaling detection. When false, the detector skips
+                                  this workload. Defaults to true.
                                 type: boolean
                             type: object
                           type: array
@@ -1397,9 +1395,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
-                                  Defines if predictive scaling is enabled for resource.
+                                description: Defines if predictive scaling is enabled
+                                  for resource.
                                 type: boolean
                             type: object
                           type: array
@@ -1455,9 +1452,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
-                                  Defines whether two-phase recommendations are enabled during startup.
+                                description: Defines whether two-phase recommendations
+                                  are enabled during startup.
                                 type: boolean
                               requestsOnStartup:
                                 description: |-
@@ -1601,9 +1597,9 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
-                                  Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
+                                description: Opts the workload into infinite memory
+                                  scaling detection. When false, the detector skips
+                                  this workload. Defaults to true.
                                 type: boolean
                             type: object
                           type: array
@@ -2193,9 +2189,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
-                                  Defines if predictive scaling is enabled for resource.
+                                description: Defines if predictive scaling is enabled
+                                  for resource.
                                 type: boolean
                             type: object
                           type: array
@@ -2251,9 +2246,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
-                                  Defines whether two-phase recommendations are enabled during startup.
+                                description: Defines whether two-phase recommendations
+                                  are enabled during startup.
                                 type: boolean
                               requestsOnStartup:
                                 description: |-

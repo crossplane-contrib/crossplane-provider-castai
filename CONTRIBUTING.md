@@ -14,10 +14,11 @@ You need Go, `make`, `git` and `python3`.
 
 ```console
 make submodules
+export GOTOOLCHAIN=go$(awk '/golang/ {print $2}' .tool-versions)
 go install golang.org/x/tools/cmd/goimports@v0.36.0
 ```
 
-Use the Go version in `.tool-versions`. A different version can generate slightly different code, and CI then fails. For example: `export GOTOOLCHAIN=go$(awk '/golang/ {print $2}' .tool-versions)`.
+Use the Go version in `.tool-versions`, which matches `GO_VERSION` in `.github/workflows/ci.yml`. The `export` above selects it, and it has to be set before goimports is installed: goimports built with a different Go version formats comments differently, and the check-diff job in CI then fails.
 
 ## How the code is laid out
 
@@ -46,7 +47,11 @@ Add or update tests for any change to `config/`.
 
 ## Updating the Terraform provider
 
-Follow [Updating to a New Terraform Provider Version](README.md#updating-to-a-new-terraform-provider-version) in the README. Beyond a successful build, check:
+Follow [Updating to a New Terraform Provider Version](README.md#updating-to-a-new-terraform-provider-version) in the README.
+
+Delete `.work/castai/castai` before running `make generate`. The Makefile clones the upstream docs only when that directory is missing, so descriptions and examples otherwise come from whichever version was cloned first.
+
+Beyond a successful build, check:
 
 - Fields that became required or were removed, and fields that became `ForceNew` in the upstream source. These can break existing resources.
 - Fields the API returns that users do not set. Upjet copies them into `spec.forProvider` unless they are listed in `LateInitializer.IgnoredFields`.

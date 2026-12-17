@@ -97,6 +97,19 @@ spec:
                                 type: number
                             type: object
                           type: array
+                        infiniteMemoryScaling:
+                          description: |-
+                            (Block List, Max: 1) Configures the infinite memory scaling detector. When enabled, the detection is performed for workloads using this scaling policy. Omitting the block leaves the setting to the API default; set enabled = false to opt out explicitly. (see below for nested schema)
+                            Configures the infinite memory scaling detector. When enabled, the detection is performed for workloads using this scaling policy. Omitting the block leaves the setting to the API default; set enabled = false to opt out explicitly.
+                          items:
+                            properties:
+                              enabled:
+                                description: Opts the workload into infinite memory
+                                  scaling detection. When false, the detector skips
+                                  this workload. Defaults to true.
+                                type: boolean
+                            type: object
+                          type: array
                       type: object
                     type: array
                   antiAffinity:
@@ -680,9 +693,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Defines if predictive scaling is enabled for resource.
-                                  Defines if predictive scaling is enabled for resource.
+                                description: Defines if predictive scaling is enabled
+                                  for resource.
                                 type: boolean
                             type: object
                           type: array
@@ -738,9 +750,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Defines if predictive scaling is enabled for resource.
-                                  Defines whether two-phase recommendations are enabled during startup.
+                                description: Defines whether two-phase recommendations
+                                  are enabled during startup.
                                 type: boolean
                               requestsOnStartup:
                                 description: |-
@@ -802,6 +813,19 @@ spec:
                                 type: number
                             type: object
                           type: array
+                        infiniteMemoryScaling:
+                          description: |-
+                            (Block List, Max: 1) Configures the infinite memory scaling detector. When enabled, the detection is performed for workloads using this scaling policy. Omitting the block leaves the setting to the API default; set enabled = false to opt out explicitly. (see below for nested schema)
+                            Configures the infinite memory scaling detector. When enabled, the detection is performed for workloads using this scaling policy. Omitting the block leaves the setting to the API default; set enabled = false to opt out explicitly.
+                          items:
+                            properties:
+                              enabled:
+                                description: Opts the workload into infinite memory
+                                  scaling detection. When false, the detector skips
+                                  this workload. Defaults to true.
+                                type: boolean
+                            type: object
+                          type: array
                       type: object
                     type: array
                   antiAffinity:
@@ -1385,9 +1409,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Defines if predictive scaling is enabled for resource.
-                                  Defines if predictive scaling is enabled for resource.
+                                description: Defines if predictive scaling is enabled
+                                  for resource.
                                 type: boolean
                             type: object
                           type: array
@@ -1443,9 +1466,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Defines if predictive scaling is enabled for resource.
-                                  Defines whether two-phase recommendations are enabled during startup.
+                                description: Defines whether two-phase recommendations
+                                  are enabled during startup.
                                 type: boolean
                               requestsOnStartup:
                                 description: |-
@@ -1608,6 +1630,19 @@ spec:
                                   100) of pods that must be experiencing pressure for the detector to trigger.
                                   Percentage (0-100) of pods that must be experiencing pressure for the detector to trigger.
                                 type: number
+                            type: object
+                          type: array
+                        infiniteMemoryScaling:
+                          description: |-
+                            (Block List, Max: 1) Configures the infinite memory scaling detector. When enabled, the detection is performed for workloads using this scaling policy. Omitting the block leaves the setting to the API default; set enabled = false to opt out explicitly. (see below for nested schema)
+                            Configures the infinite memory scaling detector. When enabled, the detection is performed for workloads using this scaling policy. Omitting the block leaves the setting to the API default; set enabled = false to opt out explicitly.
+                          items:
+                            properties:
+                              enabled:
+                                description: Opts the workload into infinite memory
+                                  scaling detection. When false, the detector skips
+                                  this workload. Defaults to true.
+                                type: boolean
                             type: object
                           type: array
                       type: object
@@ -2196,9 +2231,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Defines if predictive scaling is enabled for resource.
-                                  Defines if predictive scaling is enabled for resource.
+                                description: Defines if predictive scaling is enabled
+                                  for resource.
                                 type: boolean
                             type: object
                           type: array
@@ -2254,9 +2288,8 @@ spec:
                           items:
                             properties:
                               enabled:
-                                description: |-
-                                  (Boolean) Defines if predictive scaling is enabled for resource.
-                                  Defines whether two-phase recommendations are enabled during startup.
+                                description: Defines whether two-phase recommendations
+                                  are enabled during startup.
                                 type: boolean
                               requestsOnStartup:
                                 description: |-

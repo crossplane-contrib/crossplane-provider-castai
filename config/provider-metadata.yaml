@@ -1021,12 +1021,13 @@ resources:
             cluster_id: (String) CAST AI cluster ID
             cni: (Attributes) CNI (kube-router) configuration for the edge cluster. (see below for nested schema)
             compartment_id: (String) OCI compartment ID of edge location
-            control_plane: (Attributes) Control plane configuration. Only valid when control_plane_mode is SHARED. (see below for nested schema)
-            control_plane_mode: '(String) The mode of control plane inside edge location. Valid values: DEDICATED, SHARED.'
+            control_plane: (Attributes) Control plane configuration. Only valid when control_plane_mode is SHARED; must be unset for DEDICATED and NATIVE. (see below for nested schema)
+            control_plane_mode: '(String) The mode of control plane inside edge location. Valid values: DEDICATED, SHARED, NATIVE.'
             credentials_revision: (Number) Revision number incremented each time credentials change
             custom: (Attributes) Custom cloud provider configuration for the edge location (see below for nested schema)
             description: (String) Description of the edge location
             external_address: (String) The IP address or hostname used to reach the API server from outside the cluster, if in-cluster LoadBalancer services are not reachable (e.g. cluster is hidden behind an external LoadBalancer).
+            external_cidr: (String) External CIDR used by Liqo on the edge cluster. Defaults to 10.70.0.0/16 when omitted. Immutable after creation.
             external_port: (Number) The port used for the Liqo gateway server.
             fingerprint_wo: (String, Sensitive, Write-only) API key fingerprint
             gateway_replicas: (Number) Number of active replicas for the Liqo gateway servers and clients. Defaults to 1 when unset.
@@ -1050,6 +1051,7 @@ resources:
             overlay: '(String) Overlay mode for kube-router pod-to-pod traffic. Valid values: OVERLAY_UNSPECIFIED, OVERLAY_OFF, OVERLAY_SUBNET, OVERLAY_FULL.'
             overlay_encap: '(String) Encapsulation protocol used by the overlay. Valid values: OVERLAY_ENCAP_UNSPECIFIED, OVERLAY_ENCAP_IPIP, OVERLAY_ENCAP_FOU.'
             parent_id: (String) Nebius project ID that owns the edge location resources
+            pod_cidr: (String) Pod network range of the edge cluster. Defaults to the k0s default (10.244.0.0/16) when omitted. Immutable after creation.
             private_key_base64_wo: (String, Sensitive, Write-only) Base64 encoded API private key
             project_id: (String) GCP project ID where edges run
             region: (String) The region where the edge location is deployed. Required for AWS, GCP and OCI providers.
@@ -1058,6 +1060,7 @@ resources:
             security_group_id: (String) Security group ID to be used in the selected region
             service_account_id: (String) Nebius service account ID to be impersonated by CAST AI
             service_annotations: (Map of String) Custom annotations to apply to the control plane service.
+            service_cidr: (String) Service network range of the edge cluster. Defaults to the k0s default (10.96.0.0/12) when omitted. Immutable after creation.
             service_labels: (Map of String) Custom labels to apply to the Liqo gateway service.
             subnet_cidr: (String) VPC Subnet IPv4 CIDR block
             subnet_id: (String) The ID of the subnet to be used in the selected region
@@ -1890,9 +1893,10 @@ resources:
         argumentDocs:
             cluster_id: (String) CAST AI cluster ID to register
             id: (String) Resource ID (same as cluster_id)
-            omni_agent_version: (String) Version of the omni agent running on the cluster.
+            omni_agent_version: (String) Version of the omni agent running on the cluster. Required for OMNI_AGENT and omitted for OMNI_CONNECT.
             organization_id: (String) CAST AI organization ID
             pod_cidr: (String) Pod CIDR of the cluster.
+            provisioning_mode: '(String) Provisioning component used by the cluster: OMNI_AGENT or OMNI_CONNECT. Omit to preserve legacy OMNI_AGENT behavior.'
             status: (Attributes) Current status of the cluster to report on registration. (see below for nested schema)
         importStatements: []
     castai_organization_group:
@@ -3162,7 +3166,7 @@ resources:
             delete: (String)
             denominator: (String) If denominator is close or equal to 0, the threshold will be much bigger for small values.For example when numerator, exponent is 1 and denominator is 0 the threshold for 0.5 req. CPU will be 200%.It must be defined for the CUSTOM_ADAPTIVE strategy.
             downscaling: '(Block List, Max: 1) (see below for nested schema)'
-            enabled: (Boolean) Defines if predictive scaling is enabled for resource.
+            enabled: (Boolean) Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.
             excluded_containers: (List of String) Defines containers to be excluded from receiving recommendations. The containers are matched by exact name.
             exponent: '(Number) The exponent changes how fast the curve is going down. The smaller value will cause that we won’t pick extremely small number for big resources, for example:'
             function: '(String) The function used to calculate the resource recommendation. Supported values: QUANTILE, MAX'
@@ -3171,6 +3175,7 @@ resources:
                 It can be either:
             hpa_converters: (Block List) Configuration for converting existing HPAs when VPA is the sole optimization. If HPA management is enabled, it takes precedence over this setting. (see below for nested schema)
             id: (String) The ID of this resource.
+            infinite_memory_scaling: '(Block List, Max: 1) Configures the infinite memory scaling detector. When enabled, the detection is performed for workloads using this scaling policy. Omitting the block leaves the setting to the API default; set enabled = false to opt out explicitly. (see below for nested schema)'
             jvm: '(Block List, Max: 1) JVM optimization settings. (see below for nested schema)'
             key: (String) The label key to match. Required for all operators except Regex and Contains. If not specified, it will search through all labels.
             labels_expressions: (Block List) Defines matching by label selector requirements. (see below for nested schema)

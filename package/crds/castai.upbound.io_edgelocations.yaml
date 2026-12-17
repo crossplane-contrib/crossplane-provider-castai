@@ -266,8 +266,8 @@ spec:
                     type: object
                   controlPlane:
                     description: |-
-                      (Attributes) Control plane configuration. Only valid when control_plane_mode is SHARED. (see below for nested schema)
-                      Control plane configuration. Only valid when control_plane_mode is SHARED.
+                      (Attributes) Control plane configuration. Only valid when control_plane_mode is SHARED; must be unset for DEDICATED and NATIVE. (see below for nested schema)
+                      Control plane configuration. Only valid when control_plane_mode is SHARED; must be unset for DEDICATED and NATIVE.
                     properties:
                       apiServerPort:
                         description: |-
@@ -300,8 +300,8 @@ spec:
                     type: object
                   controlPlaneMode:
                     description: |-
-                      (String) The mode of control plane inside edge location. Valid values: DEDICATED, SHARED.
-                      The mode of control plane inside edge location. Valid values: DEDICATED, SHARED.
+                      (String) The mode of control plane inside edge location. Valid values: DEDICATED, SHARED, NATIVE.
+                      The mode of control plane inside edge location. Valid values: DEDICATED, SHARED, NATIVE.
                     type: string
                   custom:
                     description: |-
@@ -481,6 +481,21 @@ spec:
                               Encapsulation protocol used by the overlay. Valid values: OVERLAY_ENCAP_UNSPECIFIED, OVERLAY_ENCAP_IPIP, OVERLAY_ENCAP_FOU.
                             type: string
                         type: object
+                      externalCidr:
+                        description: |-
+                          (String) External CIDR used by Liqo on the edge cluster. Defaults to 10.70.0.0/16 when omitted. Immutable after creation.
+                          External CIDR used by Liqo on the edge cluster. Defaults to 10.70.0.0/16 when omitted. Immutable after creation.
+                        type: string
+                      podCidr:
+                        description: |-
+                          (String) Pod network range of the edge cluster. Defaults to the k0s default (10.244.0.0/16) when omitted. Immutable after creation.
+                          Pod network range of the edge cluster. Defaults to the k0s default (10.244.0.0/16) when omitted. Immutable after creation.
+                        type: string
+                      serviceCidr:
+                        description: |-
+                          (String) Service network range of the edge cluster. Defaults to the k0s default (10.96.0.0/12) when omitted. Immutable after creation.
+                          Service network range of the edge cluster. Defaults to the k0s default (10.96.0.0/12) when omitted. Immutable after creation.
+                        type: string
                       tunneledCidrs:
                         description: |-
                           (List of String) List of destination CIDR blocks whose traffic should be routed through the main cluster instead of directly from the edge cluster.
@@ -808,8 +823,8 @@ spec:
                     type: object
                   controlPlane:
                     description: |-
-                      (Attributes) Control plane configuration. Only valid when control_plane_mode is SHARED. (see below for nested schema)
-                      Control plane configuration. Only valid when control_plane_mode is SHARED.
+                      (Attributes) Control plane configuration. Only valid when control_plane_mode is SHARED; must be unset for DEDICATED and NATIVE. (see below for nested schema)
+                      Control plane configuration. Only valid when control_plane_mode is SHARED; must be unset for DEDICATED and NATIVE.
                     properties:
                       apiServerPort:
                         description: |-
@@ -842,8 +857,8 @@ spec:
                     type: object
                   controlPlaneMode:
                     description: |-
-                      (String) The mode of control plane inside edge location. Valid values: DEDICATED, SHARED.
-                      The mode of control plane inside edge location. Valid values: DEDICATED, SHARED.
+                      (String) The mode of control plane inside edge location. Valid values: DEDICATED, SHARED, NATIVE.
+                      The mode of control plane inside edge location. Valid values: DEDICATED, SHARED, NATIVE.
                     type: string
                   custom:
                     description: |-
@@ -1023,6 +1038,21 @@ spec:
                               Encapsulation protocol used by the overlay. Valid values: OVERLAY_ENCAP_UNSPECIFIED, OVERLAY_ENCAP_IPIP, OVERLAY_ENCAP_FOU.
                             type: string
                         type: object
+                      externalCidr:
+                        description: |-
+                          (String) External CIDR used by Liqo on the edge cluster. Defaults to 10.70.0.0/16 when omitted. Immutable after creation.
+                          External CIDR used by Liqo on the edge cluster. Defaults to 10.70.0.0/16 when omitted. Immutable after creation.
+                        type: string
+                      podCidr:
+                        description: |-
+                          (String) Pod network range of the edge cluster. Defaults to the k0s default (10.244.0.0/16) when omitted. Immutable after creation.
+                          Pod network range of the edge cluster. Defaults to the k0s default (10.244.0.0/16) when omitted. Immutable after creation.
+                        type: string
+                      serviceCidr:
+                        description: |-
+                          (String) Service network range of the edge cluster. Defaults to the k0s default (10.96.0.0/12) when omitted. Immutable after creation.
+                          Service network range of the edge cluster. Defaults to the k0s default (10.96.0.0/12) when omitted. Immutable after creation.
+                        type: string
                       tunneledCidrs:
                         description: |-
                           (List of String) List of destination CIDR blocks whose traffic should be routed through the main cluster instead of directly from the edge cluster.
@@ -1323,8 +1353,8 @@ spec:
                     type: string
                   controlPlane:
                     description: |-
-                      (Attributes) Control plane configuration. Only valid when control_plane_mode is SHARED. (see below for nested schema)
-                      Control plane configuration. Only valid when control_plane_mode is SHARED.
+                      (Attributes) Control plane configuration. Only valid when control_plane_mode is SHARED; must be unset for DEDICATED and NATIVE. (see below for nested schema)
+                      Control plane configuration. Only valid when control_plane_mode is SHARED; must be unset for DEDICATED and NATIVE.
                     properties:
                       apiServerPort:
                         description: |-
@@ -1357,8 +1387,8 @@ spec:
                     type: object
                   controlPlaneMode:
                     description: |-
-                      (String) The mode of control plane inside edge location. Valid values: DEDICATED, SHARED.
-                      The mode of control plane inside edge location. Valid values: DEDICATED, SHARED.
+                      (String) The mode of control plane inside edge location. Valid values: DEDICATED, SHARED, NATIVE.
+                      The mode of control plane inside edge location. Valid values: DEDICATED, SHARED, NATIVE.
                     type: string
                   credentialsRevision:
                     description: |-
@@ -1527,6 +1557,21 @@ spec:
                               Encapsulation protocol used by the overlay. Valid values: OVERLAY_ENCAP_UNSPECIFIED, OVERLAY_ENCAP_IPIP, OVERLAY_ENCAP_FOU.
                             type: string
                         type: object
+                      externalCidr:
+                        description: |-
+                          (String) External CIDR used by Liqo on the edge cluster. Defaults to 10.70.0.0/16 when omitted. Immutable after creation.
+                          External CIDR used by Liqo on the edge cluster. Defaults to 10.70.0.0/16 when omitted. Immutable after creation.
+                        type: string
+                      podCidr:
+                        description: |-
+                          (String) Pod network range of the edge cluster. Defaults to the k0s default (10.244.0.0/16) when omitted. Immutable after creation.
+                          Pod network range of the edge cluster. Defaults to the k0s default (10.244.0.0/16) when omitted. Immutable after creation.
+                        type: string
+                      serviceCidr:
+                        description: |-
+                          (String) Service network range of the edge cluster. Defaults to the k0s default (10.96.0.0/12) when omitted. Immutable after creation.
+                          Service network range of the edge cluster. Defaults to the k0s default (10.96.0.0/12) when omitted. Immutable after creation.
+                        type: string
                       tunneledCidrs:
                         description: |-
                           (List of String) List of destination CIDR blocks whose traffic should be routed through the main cluster instead of directly from the edge cluster.

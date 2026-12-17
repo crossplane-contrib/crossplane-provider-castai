@@ -1,0 +1,90 @@
+name: Bug Report
+description: Help us diagnose and fix bugs in this provider
+labels: ["bug"]
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping to improve this provider!
+
+        - If you are not on the latest release, please upgrade first. The bug may already be fixed.
+        - For security problems, do not open an issue. Follow [SECURITY.md](https://github.com/crossplane-contrib/crossplane-provider-castai/blob/main/SECURITY.md) instead.
+
+  - type: checkboxes
+    id: existing_issue
+    attributes:
+      label: Is there an existing issue for this?
+      description: Please search the open issues first. If one exists, add a 👍 to it instead.
+      options:
+        - label: I have searched the existing issues
+          required: true
+
+  - type: input
+    id: provider_version
+    attributes:
+      label: Provider version
+      placeholder: "v1.0.0-rc.1"
+    validations:
+      required: true
+
+  - type: input
+    id: crossplane_version
+    attributes:
+      label: Crossplane version
+      placeholder: "v2.5.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      description: Which API group are you using?
+      options:
+        - Cluster-scoped (castai.upbound.io)
+        - Namespaced (castai.m.upbound.io)
+        - Both
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: affected
+    attributes:
+      label: Affected resource(s)
+      placeholder: "ScalingPolicy"
+    validations:
+      required: true
+
+  - type: textarea
+    id: manifests
+    attributes:
+      label: Manifests to reproduce the bug
+      description: The managed resources and ProviderConfig you use. Remove API keys and other credentials.
+      render: yaml
+    validations:
+      required: false
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or status conditions
+      description: For example the output of `kubectl describe` for the resource, or the provider's logs. Remove credentials.
+      render: shell
+    validations:
+      required: false

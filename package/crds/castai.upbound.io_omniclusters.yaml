@@ -3,7 +3,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.20.1
+    controller-gen.kubebuilder.io/version: v0.23.0
   name: omniclusters.castai.upbound.io
 spec:
   group: castai.upbound.io
@@ -83,9 +83,15 @@ spec:
                     properties:
                       omniAgentVersion:
                         description: Version of the omni agent running on the cluster.
+                          Required for OMNI_AGENT and omitted for OMNI_CONNECT.
                         type: string
                       podCidr:
                         description: Pod CIDR of the cluster.
+                        type: string
+                      provisioningMode:
+                        description: 'Provisioning component used by the cluster:
+                          OMNI_AGENT or OMNI_CONNECT. Omit to preserve legacy OMNI_AGENT
+                          behavior.'
                         type: string
                     type: object
                 type: object
@@ -113,9 +119,15 @@ spec:
                     properties:
                       omniAgentVersion:
                         description: Version of the omni agent running on the cluster.
+                          Required for OMNI_AGENT and omitted for OMNI_CONNECT.
                         type: string
                       podCidr:
                         description: Pod CIDR of the cluster.
+                        type: string
+                      provisioningMode:
+                        description: 'Provisioning component used by the cluster:
+                          OMNI_AGENT or OMNI_CONNECT. Omit to preserve legacy OMNI_AGENT
+                          behavior.'
                         type: string
                     type: object
                 type: object
@@ -232,9 +244,15 @@ spec:
                     properties:
                       omniAgentVersion:
                         description: Version of the omni agent running on the cluster.
+                          Required for OMNI_AGENT and omitted for OMNI_CONNECT.
                         type: string
                       podCidr:
                         description: Pod CIDR of the cluster.
+                        type: string
+                      provisioningMode:
+                        description: 'Provisioning component used by the cluster:
+                          OMNI_AGENT or OMNI_CONNECT. Omit to preserve legacy OMNI_AGENT
+                          behavior.'
                         type: string
                     type: object
                 type: object

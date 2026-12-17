@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/crossplane-contrib/crossplane-provider-castai/security/advisories/new
+    about: Please report security problems privately, not in a public issue.
+  - name: Ask a question in the Crossplane Slack
+    url: https://slack.crossplane.io
+    about: For general questions about using Crossplane and this provider.

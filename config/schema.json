@@ -1153,6 +1153,13 @@
                 "optional": true,
                 "computed": true
               },
+              "soft_zonal_topology_spreading_enabled": {
+                "type": "bool",
+                "description": "Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
               "version": {
                 "type": "string",
                 "description": "Policy version for optimistic locking.",
@@ -3552,6 +3559,39 @@
             "description_kind": "plain"
           }
         },
+        "castai_enterprise_child_organization": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "create_time": {
+                "type": "string",
+                "description": "Time the child organization was created, in RFC3339 format.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "enterprise_id": {
+                "type": "string",
+                "description": "Enterprise organization ID.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "id": {
+                "type": "string",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "name": {
+                "type": "string",
+                "description": "Name of the child organization. Names must be unique within the enterprise; a duplicate name is rejected by the API. Renaming is done in place.",
+                "description_kind": "plain",
+                "required": true
+              }
+            },
+            "description": "CAST AI child organization under an enterprise organization. An organization that still has clusters cannot be destroyed until those clusters are removed. Users with an enterprise role are added to the new organization automatically. Import ID format: `<enterprise_id>/<child_org_id>`.",
+            "description_kind": "plain"
+          }
+        },
         "castai_enterprise_group": {
           "version": 0,
           "block": {
@@ -5304,6 +5344,12 @@
                       "description_kind": "plain",
                       "optional": true
                     },
+                    "enable_private_nodes": {
+                      "type": "bool",
+                      "description": "Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP). Set to false to always give CAST-created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
                     "max_pods_per_node": {
                       "type": "number",
                       "description": "Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 110",
@@ -5340,6 +5386,12 @@
                     "provisioned_throughput": {
                       "type": "number",
                       "description": "Provisioned throughput in MiB/s for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "secure_boot": {
+                      "type": "bool",
+                      "description": "Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))",
                       "description_kind": "plain",
                       "optional": true
                     },
@@ -6318,7 +6370,7 @@
                   "attributes": {
                     "omni_agent_version": {
                       "type": "string",
-                      "description": "Version of the omni agent running on the cluster. Required for OMNI_AGENT and omitted for OMNI_CONNECT.",
+                      "description": "Version of the omni agent running on the cluster. Required for VIRTUALNODE and omitted for NATIVE.",
                       "description_kind": "plain",
                       "optional": true
                     },
@@ -6330,7 +6382,7 @@
                     },
                     "provisioning_mode": {
                       "type": "string",
-                      "description": "Provisioning component used by the cluster: OMNI_AGENT or OMNI_CONNECT. Omit to preserve legacy OMNI_AGENT behavior.",
+                      "description": "Cluster registration mode: VIRTUALNODE or NATIVE. Omit to preserve VIRTUALNODE behavior.",
                       "description_kind": "plain",
                       "optional": true
                     }
@@ -8132,7 +8184,8 @@
                 "type": "string",
                 "description": "The token of the service account key used for authentication.",
                 "description_kind": "plain",
-                "computed": true
+                "computed": true,
+                "sensitive": true
               }
             },
             "block_types": {
@@ -8182,11 +8235,44 @@
                 "description_kind": "plain",
                 "optional": true
               },
+              "block_invitations": {
+                "type": "bool",
+                "description": "When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "default_role_id": {
+                "type": "string",
+                "description": "ID of the default role (see the castai_role data source) assigned to new users signing up through this SSO connection. The value is validated against the organization's roles when set on create or update. Leave unset for no default role - new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
               "email_domain": {
                 "type": "string",
                 "description": "Email domain of the connection",
                 "description_kind": "plain",
                 "required": true
+              },
+              "email_domain_validation": {
+                "type": [
+                  "list",
+                  [
+                    "object",
+                    {
+                      "domain": "string",
+                      "last_check_outcome": "string",
+                      "status": "string",
+                      "txt_record_name": "string",
+                      "txt_record_value": "string",
+                      "verified": "bool"
+                    }
+                  ]
+                ],
+                "description": "Verification state of the connection's claimed email domains. The verification record is returned by the API exactly once when it is issued: pending claims without a record get one issued automatically (via the regenerate-tokens endpoint) and it is persisted in state; already issued records are never rotated by the provider. For each pending domain, publish txt_record_name/txt_record_value as a DNS TXT record; CAST AI re-checks DNS automatically until the claim is verified.",
+                "description_kind": "plain",
+                "computed": true
               },
               "id": {
                 "type": "string",
@@ -8197,6 +8283,12 @@
               "name": {
                 "type": "string",
                 "description": "Connection name",
+                "description_kind": "plain",
+                "required": true
+              },
+              "organization_id": {
+                "type": "string",
+                "description": "CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.",
                 "description_kind": "plain",
                 "required": true
               },
@@ -9227,6 +9319,22 @@
                 },
                 "max_items": 1
               },
+              "scope": {
+                "nesting_mode": "list",
+                "block": {
+                  "attributes": {
+                    "preset": {
+                      "type": "string",
+                      "description": "Defines the scope preset used to group recommendations.\n\t- SCOPE_PRESET_INSTANCE_TYPE - recommendations are calculated per node instance type.",
+                      "description_kind": "plain",
+                      "required": true
+                    }
+                  },
+                  "description": "Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.\n    Applies to DaemonSet workloads only. JVM workloads are not supported.\n\tMinimum required workload-autoscaler version: v1.11.0.",
+                  "description_kind": "plain"
+                },
+                "max_items": 1
+              },
               "startup": {
                 "nesting_mode": "list",
                 "block": {
@@ -9712,6 +9820,56 @@
             "description_kind": "plain"
           }
         },
+        "castai_enterprise_child_organization": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "counters": {
+                "type": [
+                  "list",
+                  [
+                    "object",
+                    {
+                      "clusters": "number",
+                      "groups": "number",
+                      "role_bindings": "number",
+                      "users": "number"
+                    }
+                  ]
+                ],
+                "description": "Number of objects associated with the child organization.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "create_time": {
+                "type": "string",
+                "description": "Time the child organization was created, in RFC3339 format.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "enterprise_id": {
+                "type": "string",
+                "description": "Enterprise organization ID.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "id": {
+                "type": "string",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "name": {
+                "type": "string",
+                "description": "Exact name of the child organization. Names are unique within an enterprise.",
+                "description_kind": "plain",
+                "required": true
+              }
+            },
+            "description": "Looks up a child organization of a CAST AI enterprise organization by its exact name.",
+            "description_kind": "plain"
+          }
+        },
         "castai_gke_user_policies": {
           "version": 0,
           "block": {
@@ -10062,6 +10220,176 @@
             "description_kind": "plain"
           }
         },
+        "castai_organization_group": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "description": {
+                "type": "string",
+                "description": "Group description.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "id": {
+                "type": "string",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "managed_by": {
+                "type": "string",
+                "description": "How the group is managed: console, terraform, idp-sync or sso-default; empty for legacy groups.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "name": {
+                "type": "string",
+                "description": "Exact, case-sensitive name of the group to look up.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "organization_id": {
+                "type": "string",
+                "description": "Cast AI organization ID.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "sso_provider": {
+                "type": "string",
+                "description": "SSO connection that owns the group, when the group is provisioned by SSO/SCIM.",
+                "description_kind": "plain",
+                "computed": true
+              }
+            },
+            "description": "Looks up a single group in a Cast AI organization by its exact, case-sensitive name. Useful for resolving SCIM-synced group UUIDs for castai_role_bindings without hardcoding them. The data source errors if no group with the given name exists.",
+            "description_kind": "plain"
+          }
+        },
+        "castai_organization_groups": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "groups": {
+                "type": [
+                  "list",
+                  [
+                    "object",
+                    {
+                      "description": "string",
+                      "id": "string",
+                      "managed_by": "string",
+                      "name": "string",
+                      "sso_provider": "string"
+                    }
+                  ]
+                ],
+                "description": "List of groups matching the filters. Empty when nothing matches; this is not an error.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "id": {
+                "type": "string",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "managed_by": {
+                "type": [
+                  "list",
+                  "string"
+                ],
+                "description": "Server-side filter by how the groups are managed. One or more of: console, terraform, idp-sync, sso-default. Unset returns all groups.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "organization_id": {
+                "type": "string",
+                "description": "Cast AI organization ID.",
+                "description_kind": "plain",
+                "required": true
+              }
+            },
+            "description": "Lists groups in a Cast AI organization, e.g. SCIM-synced groups created by the IdP that never enter Terraform state. To look up a single group by its exact name, use the castai_organization_group data source.",
+            "description_kind": "plain"
+          }
+        },
+        "castai_organization_users": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "auth_provider": {
+                "type": "string",
+                "description": "Client-side filter by auth provider label (the SSO connection the identity comes from), exactly as returned in the user payload.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "email": {
+                "type": "string",
+                "description": "Client-side, case-insensitive filter by user email. A single email can map to several identities, so this can still match multiple users.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "id": {
+                "type": "string",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "include_groups": {
+                "type": "bool",
+                "description": "Server-side flag controlling whether group memberships are fetched and exposed in group_ids. Defaults to true.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "organization_id": {
+                "type": "string",
+                "description": "Cast AI organization ID.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "role_ids": {
+                "type": [
+                  "list",
+                  "string"
+                ],
+                "description": "Server-side filter by role IDs; only members holding any of the listed roles are returned.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "scim_active": {
+                "type": "bool",
+                "description": "Client-side filter for users managed by SCIM provisioning. Only an explicitly set value filters; when the attribute is absent from the configuration no filtering happens.",
+                "description_kind": "plain",
+                "optional": true
+              },
+              "users": {
+                "type": [
+                  "list",
+                  [
+                    "object",
+                    {
+                      "auth_provider": "string",
+                      "email": "string",
+                      "group_ids": [
+                        "list",
+                        "string"
+                      ],
+                      "id": "string",
+                      "name": "string",
+                      "scim_active": "bool",
+                      "username": "string"
+                    }
+                  ]
+                ],
+                "description": "List of users matching the filters, ordered by user ID. Empty when nothing matches; this is not an error.",
+                "description_kind": "plain",
+                "computed": true
+              }
+            },
+            "description": "Lists users that are members of a Cast AI organization. The API has no email filter and one email can map to several identities (e.g. a password login and an SSO login), so filters are applied client-side and a lookup can return multiple users; pair it with a lifecycle precondition when a single subject id is needed, e.g. for castai_role_bindings.",
+            "description_kind": "plain"
+          }
+        },
         "castai_rebalancing_schedule": {
           "version": 0,
           "block": {
@@ -10305,6 +10633,138 @@
               }
             },
             "description": "Lists RBAC roles in a Cast AI organization. To look up a single role by its name, use the castai_role data source.",
+            "description_kind": "plain"
+          }
+        },
+        "castai_service_account": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "access_model": {
+                "type": "string",
+                "description": "How the service account gets its permissions: ACCESS_MODEL_ROLE_BASED or ACCESS_MODEL_FINE_GRAINED.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "author": {
+                "type": [
+                  "list",
+                  [
+                    "object",
+                    {
+                      "email": "string",
+                      "id": "string",
+                      "kind": "string"
+                    }
+                  ]
+                ],
+                "description": "Author of the service account.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "created_at": {
+                "type": "string",
+                "description": "Creation timestamp (RFC3339), empty when unknown.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "description": {
+                "type": "string",
+                "description": "Service account description.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "email": {
+                "type": "string",
+                "description": "Email of the service account.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "id": {
+                "type": "string",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "keys_count": {
+                "type": "number",
+                "description": "Number of keys associated with the service account.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "managed_by": {
+                "type": "string",
+                "description": "How the service account was created, e.g. console or terraform.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "name": {
+                "type": "string",
+                "description": "Exact, case-sensitive name of the service account to look up.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "organization_id": {
+                "type": "string",
+                "description": "Cast AI organization ID.",
+                "description_kind": "plain",
+                "required": true
+              }
+            },
+            "description": "Looks up a single service account in a Cast AI organization by its exact, case-sensitive name, including ones created through the console. The resolved ID is the subject id for castai_role_bindings without hardcoding it. The data source errors if no service account with the given name exists.",
+            "description_kind": "plain"
+          }
+        },
+        "castai_service_accounts": {
+          "version": 0,
+          "block": {
+            "attributes": {
+              "id": {
+                "type": "string",
+                "description_kind": "plain",
+                "optional": true,
+                "computed": true
+              },
+              "organization_id": {
+                "type": "string",
+                "description": "Cast AI organization ID.",
+                "description_kind": "plain",
+                "required": true
+              },
+              "service_accounts": {
+                "type": [
+                  "list",
+                  [
+                    "object",
+                    {
+                      "access_model": "string",
+                      "author": [
+                        "list",
+                        [
+                          "object",
+                          {
+                            "email": "string",
+                            "id": "string",
+                            "kind": "string"
+                          }
+                        ]
+                      ],
+                      "created_at": "string",
+                      "description": "string",
+                      "email": "string",
+                      "id": "string",
+                      "keys_count": "number",
+                      "managed_by": "string",
+                      "name": "string"
+                    }
+                  ]
+                ],
+                "description": "List of service accounts in the organization, ordered by ID. Empty when there are none; this is not an error.",
+                "description_kind": "plain",
+                "computed": true
+              }
+            },
+            "description": "Lists service accounts in a Cast AI organization, including ones created through the console. To look up a single service account by its exact name, use the castai_service_account data source.",
             "description_kind": "plain"
           }
         },
@@ -10805,6 +11265,20 @@
                   ]
                 ],
                 "description": "Defines the rollout behavior used when applying recommendations. Prerequisites:\n\t- Applicable to Deployment resources that support running as multi-replica.\n\t- Deployment is running with single replica (replica count = 1).\n\t- Deployment's rollout strategy allows for downtime.\n\t- Recommendation apply type is \"immediate\".\n\t- Cluster has workload-autoscaler component version v0.35.3 or higher.",
+                "description_kind": "plain",
+                "computed": true
+              },
+              "scope": {
+                "type": [
+                  "list",
+                  [
+                    "object",
+                    {
+                      "preset": "string"
+                    }
+                  ]
+                ],
+                "description": "Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.\n    Applies to DaemonSet workloads only. JVM workloads are not supported.\n\tMinimum required workload-autoscaler version: v1.11.0.",
                 "description_kind": "plain",
                 "computed": true
               },

@@ -1429,6 +1429,12 @@ type ScalingPolicyInitParameters struct {
 	// - Cluster has workload-autoscaler component version v0.35.3 or higher.
 	RolloutBehavior []RolloutBehaviorInitParameters `json:"rolloutBehavior,omitempty" tf:"rollout_behavior,omitempty"`
 
+	// autoscaler version: v1.11.0. (see below for nested schema)
+	// Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
+	// Applies to DaemonSet workloads only. JVM workloads are not supported.
+	// Minimum required workload-autoscaler version: v1.11.0.
+	Scope []ScalingPolicyScopeInitParameters `json:"scope,omitempty" tf:"scope,omitempty"`
+
 	// (Block List, Max: 1) (see below for nested schema)
 	Startup []StartupInitParameters `json:"startup,omitempty" tf:"startup,omitempty"`
 }
@@ -1661,6 +1667,12 @@ type ScalingPolicyObservation struct {
 	// - Cluster has workload-autoscaler component version v0.35.3 or higher.
 	RolloutBehavior []RolloutBehaviorObservation `json:"rolloutBehavior,omitempty" tf:"rollout_behavior,omitempty"`
 
+	// autoscaler version: v1.11.0. (see below for nested schema)
+	// Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
+	// Applies to DaemonSet workloads only. JVM workloads are not supported.
+	// Minimum required workload-autoscaler version: v1.11.0.
+	Scope []ScalingPolicyScopeObservation `json:"scope,omitempty" tf:"scope,omitempty"`
+
 	// (Block List, Max: 1) (see below for nested schema)
 	Startup []StartupObservation `json:"startup,omitempty" tf:"startup,omitempty"`
 }
@@ -1755,9 +1767,41 @@ type ScalingPolicyParameters struct {
 	// +kubebuilder:validation:Optional
 	RolloutBehavior []RolloutBehaviorParameters `json:"rolloutBehavior,omitempty" tf:"rollout_behavior,omitempty"`
 
+	// autoscaler version: v1.11.0. (see below for nested schema)
+	// Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
+	// Applies to DaemonSet workloads only. JVM workloads are not supported.
+	// Minimum required workload-autoscaler version: v1.11.0.
+	// +kubebuilder:validation:Optional
+	Scope []ScalingPolicyScopeParameters `json:"scope,omitempty" tf:"scope,omitempty"`
+
 	// (Block List, Max: 1) (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	Startup []StartupParameters `json:"startup,omitempty" tf:"startup,omitempty"`
+}
+
+type ScalingPolicyScopeInitParameters struct {
+
+	// (String) Defines the scope preset used to group recommendations.
+	// Defines the scope preset used to group recommendations.
+	// - SCOPE_PRESET_INSTANCE_TYPE - recommendations are calculated per node instance type.
+	Preset *string `json:"preset,omitempty" tf:"preset,omitempty"`
+}
+
+type ScalingPolicyScopeObservation struct {
+
+	// (String) Defines the scope preset used to group recommendations.
+	// Defines the scope preset used to group recommendations.
+	// - SCOPE_PRESET_INSTANCE_TYPE - recommendations are calculated per node instance type.
+	Preset *string `json:"preset,omitempty" tf:"preset,omitempty"`
+}
+
+type ScalingPolicyScopeParameters struct {
+
+	// (String) Defines the scope preset used to group recommendations.
+	// Defines the scope preset used to group recommendations.
+	// - SCOPE_PRESET_INSTANCE_TYPE - recommendations are calculated per node instance type.
+	// +kubebuilder:validation:Optional
+	Preset *string `json:"preset" tf:"preset,omitempty"`
 }
 
 type StartupInitParameters struct {

@@ -69,15 +69,14 @@ spec:
                     properties:
                       omniAgentVersion:
                         description: Version of the omni agent running on the cluster.
-                          Required for OMNI_AGENT and omitted for OMNI_CONNECT.
+                          Required for VIRTUALNODE and omitted for NATIVE.
                         type: string
                       podCidr:
                         description: Pod CIDR of the cluster.
                         type: string
                       provisioningMode:
-                        description: 'Provisioning component used by the cluster:
-                          OMNI_AGENT or OMNI_CONNECT. Omit to preserve legacy OMNI_AGENT
-                          behavior.'
+                        description: 'Cluster registration mode: VIRTUALNODE or NATIVE.
+                          Omit to preserve VIRTUALNODE behavior.'
                         type: string
                     type: object
                 type: object
@@ -105,15 +104,14 @@ spec:
                     properties:
                       omniAgentVersion:
                         description: Version of the omni agent running on the cluster.
-                          Required for OMNI_AGENT and omitted for OMNI_CONNECT.
+                          Required for VIRTUALNODE and omitted for NATIVE.
                         type: string
                       podCidr:
                         description: Pod CIDR of the cluster.
                         type: string
                       provisioningMode:
-                        description: 'Provisioning component used by the cluster:
-                          OMNI_AGENT or OMNI_CONNECT. Omit to preserve legacy OMNI_AGENT
-                          behavior.'
+                        description: 'Cluster registration mode: VIRTUALNODE or NATIVE.
+                          Omit to preserve VIRTUALNODE behavior.'
                         type: string
                     type: object
                 type: object
@@ -202,15 +200,14 @@ spec:
                     properties:
                       omniAgentVersion:
                         description: Version of the omni agent running on the cluster.
-                          Required for OMNI_AGENT and omitted for OMNI_CONNECT.
+                          Required for VIRTUALNODE and omitted for NATIVE.
                         type: string
                       podCidr:
                         description: Pod CIDR of the cluster.
                         type: string
                       provisioningMode:
-                        description: 'Provisioning component used by the cluster:
-                          OMNI_AGENT or OMNI_CONNECT. Omit to preserve legacy OMNI_AGENT
-                          behavior.'
+                        description: 'Cluster registration mode: VIRTUALNODE or NATIVE.
+                          Omit to preserve VIRTUALNODE behavior.'
                         type: string
                     type: object
                 type: object

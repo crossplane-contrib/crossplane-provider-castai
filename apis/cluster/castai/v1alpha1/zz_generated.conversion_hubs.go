@@ -61,6 +61,9 @@ func (tr *EksClusterId) Hub() {}
 func (tr *EksUserArn) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *EnterpriseChildOrganization) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *EnterpriseGroup) Hub() {}
 
 // Hub marks this type as a conversion hub.

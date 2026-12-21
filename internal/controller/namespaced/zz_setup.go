@@ -27,6 +27,7 @@ import (
 	ekscluster "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/ekscluster"
 	eksclusterid "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/eksclusterid"
 	eksuserarn "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/eksuserarn"
+	enterprisechildorganization "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/enterprisechildorganization"
 	enterprisegroup "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/enterprisegroup"
 	enterpriserolebinding "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/enterpriserolebinding"
 	enterpriseserviceaccount "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/enterpriseserviceaccount"
@@ -78,6 +79,7 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		ekscluster.Setup,
 		eksclusterid.Setup,
 		eksuserarn.Setup,
+		enterprisechildorganization.Setup,
 		enterprisegroup.Setup,
 		enterpriserolebinding.Setup,
 		enterpriseserviceaccount.Setup,
@@ -135,6 +137,7 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		ekscluster.SetupGated,
 		eksclusterid.SetupGated,
 		eksuserarn.SetupGated,
+		enterprisechildorganization.SetupGated,
 		enterprisegroup.SetupGated,
 		enterpriserolebinding.SetupGated,
 		enterpriseserviceaccount.SetupGated,
@@ -191,6 +194,7 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		ekscluster.SetupWebhookWithManager,
 		eksclusterid.SetupWebhookWithManager,
 		eksuserarn.SetupWebhookWithManager,
+		enterprisechildorganization.SetupWebhookWithManager,
 		enterprisegroup.SetupWebhookWithManager,
 		enterpriserolebinding.SetupWebhookWithManager,
 		enterpriseserviceaccount.SetupWebhookWithManager,

@@ -212,6 +212,11 @@ spec:
                       (Boolean) Run the node autoscaler in scoped mode.
                       Run the node autoscaler in scoped mode.
                     type: boolean
+                  softZonalTopologySpreadingEnabled:
+                    description: |-
+                      (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
+                      Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
+                    type: boolean
                   unschedulablePods:
                     description: |-
                       (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)
@@ -394,6 +399,11 @@ spec:
                     description: |-
                       (Boolean) Run the node autoscaler in scoped mode.
                       Run the node autoscaler in scoped mode.
+                    type: boolean
+                  softZonalTopologySpreadingEnabled:
+                    description: |-
+                      (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
+                      Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
                     type: boolean
                   unschedulablePods:
                     description: |-
@@ -583,6 +593,11 @@ spec:
                     description: |-
                       (Boolean) Run the node autoscaler in scoped mode.
                       Run the node autoscaler in scoped mode.
+                    type: boolean
+                  softZonalTopologySpreadingEnabled:
+                    description: |-
+                      (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
+                      Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
                     type: boolean
                   unschedulablePods:
                     description: |-

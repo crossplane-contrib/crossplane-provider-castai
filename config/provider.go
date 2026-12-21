@@ -33,6 +33,7 @@ import (
 	eksclusterCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/ekscluster"
 	eksclusteridCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/eksclusterid"
 	eksuserarnCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/eksuserarn"
+	enterprisechildorganizationCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/enterprisechildorganization"
 	enterprisegroupCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/enterprisegroup"
 	enterpriserolebindingCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/enterpriserolebinding"
 	enterpriseserviceaccountCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/enterpriseserviceaccount"
@@ -77,6 +78,7 @@ import (
 	eksclusterNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/ekscluster"
 	eksclusteridNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/eksclusterid"
 	eksuserarnNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/eksuserarn"
+	enterprisechildorganizationNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/enterprisechildorganization"
 	enterprisegroupNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/enterprisegroup"
 	enterpriserolebindingNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/enterpriserolebinding"
 	enterpriseserviceaccountNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/enterpriseserviceaccount"
@@ -235,6 +237,7 @@ func GetProvider(generation bool) *ujconfig.Provider {
 		eksclusterCluster.Configure,
 		eksclusteridCluster.Configure,
 		eksuserarnCluster.Configure,
+		enterprisechildorganizationCluster.Configure,
 		enterprisegroupCluster.Configure,
 		enterpriserolebindingCluster.Configure,
 		enterpriseserviceaccountCluster.Configure,
@@ -299,6 +302,7 @@ func GetProviderNamespaced(generation bool) *ujconfig.Provider {
 		eksclusterNamespaced.Configure,
 		eksclusteridNamespaced.Configure,
 		eksuserarnNamespaced.Configure,
+		enterprisechildorganizationNamespaced.Configure,
 		enterprisegroupNamespaced.Configure,
 		enterpriserolebindingNamespaced.Configure,
 		enterpriseserviceaccountNamespaced.Configure,

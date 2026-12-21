@@ -57,6 +57,27 @@ type AadParameters struct {
 	ClientSecretSecretRef v2.SecretKeySelector `json:"clientSecretSecretRef" tf:"-"`
 }
 
+type EmailDomainValidationInitParameters struct {
+}
+
+type EmailDomainValidationObservation struct {
+
+	// (String)
+	Domain *string `json:"domain,omitempty" tf:"domain,omitempty"`
+
+	// (String)
+	LastCheckOutcome *string `json:"lastCheckOutcome,omitempty" tf:"last_check_outcome,omitempty"`
+
+	// (String)
+	Status *string `json:"status,omitempty" tf:"status,omitempty"`
+
+	// (Boolean)
+	Verified *bool `json:"verified,omitempty" tf:"verified,omitempty"`
+}
+
+type EmailDomainValidationParameters struct {
+}
+
 type OidcInitParameters struct {
 
 	// (String) Azure AD client ID
@@ -168,6 +189,14 @@ type SSOConnectionInitParameters struct {
 	// Additional email domains that will be allowed to sign in via the connection
 	AdditionalEmailDomains []*string `json:"additionalEmailDomains,omitempty" tf:"additional_email_domains,omitempty"`
 
+	// (Boolean) When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+	// When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+	BlockInvitations *bool `json:"blockInvitations,omitempty" tf:"block_invitations,omitempty"`
+
+	// new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+	// ID of the default role (see the castai_role data source) assigned to new users signing up through this SSO connection. The value is validated against the organization's roles when set on create or update. Leave unset for no default role - new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+	DefaultRoleID *string `json:"defaultRoleId,omitempty" tf:"default_role_id,omitempty"`
+
 	// (String) Email domain of the connection
 	// Email domain of the connection
 	EmailDomain *string `json:"emailDomain,omitempty" tf:"email_domain,omitempty"`
@@ -184,6 +213,10 @@ type SSOConnectionInitParameters struct {
 	// Okta connector
 	Okta []OktaInitParameters `json:"okta,omitempty" tf:"okta,omitempty"`
 
+	// (String) CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+	// CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+	OrganizationID *string `json:"organizationId,omitempty" tf:"organization_id,omitempty"`
+
 	// (Boolean) When enabled, user groups from the identity provider will be synchronized with CAST AI. A sync auth token is generated on activation and stored in sync_auth_token.
 	// When enabled, user groups from the identity provider will be synchronized with CAST AI. A sync auth token is generated on activation and stored in sync_auth_token.
 	SynchronizeUserGroups *bool `json:"synchronizeUserGroups,omitempty" tf:"synchronize_user_groups,omitempty"`
@@ -199,9 +232,21 @@ type SSOConnectionObservation struct {
 	// Additional email domains that will be allowed to sign in via the connection
 	AdditionalEmailDomains []*string `json:"additionalEmailDomains,omitempty" tf:"additional_email_domains,omitempty"`
 
+	// (Boolean) When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+	// When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+	BlockInvitations *bool `json:"blockInvitations,omitempty" tf:"block_invitations,omitempty"`
+
+	// new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+	// ID of the default role (see the castai_role data source) assigned to new users signing up through this SSO connection. The value is validated against the organization's roles when set on create or update. Leave unset for no default role - new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+	DefaultRoleID *string `json:"defaultRoleId,omitempty" tf:"default_role_id,omitempty"`
+
 	// (String) Email domain of the connection
 	// Email domain of the connection
 	EmailDomain *string `json:"emailDomain,omitempty" tf:"email_domain,omitempty"`
+
+	// tokens endpoint) and it is persisted in state; already issued records are never rotated by the provider. For each pending domain, publish txt_record_name/txt_record_value as a DNS TXT record; CAST AI re-checks DNS automatically until the claim is verified. (see below for nested schema)
+	// Verification state of the connection's claimed email domains. The verification record is returned by the API exactly once when it is issued: pending claims without a record get one issued automatically (via the regenerate-tokens endpoint) and it is persisted in state; already issued records are never rotated by the provider. For each pending domain, publish txt_record_name/txt_record_value as a DNS TXT record; CAST AI re-checks DNS automatically until the claim is verified.
+	EmailDomainValidation []EmailDomainValidationObservation `json:"emailDomainValidation,omitempty" tf:"email_domain_validation,omitempty"`
 
 	// (String) The ID of this resource.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
@@ -217,6 +262,10 @@ type SSOConnectionObservation struct {
 	// (Block List, Max: 1) Okta connector (see below for nested schema)
 	// Okta connector
 	Okta []OktaObservation `json:"okta,omitempty" tf:"okta,omitempty"`
+
+	// (String) CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+	// CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+	OrganizationID *string `json:"organizationId,omitempty" tf:"organization_id,omitempty"`
 
 	// (Boolean) When enabled, user groups from the identity provider will be synchronized with CAST AI. A sync auth token is generated on activation and stored in sync_auth_token.
 	// When enabled, user groups from the identity provider will be synchronized with CAST AI. A sync auth token is generated on activation and stored in sync_auth_token.
@@ -234,6 +283,16 @@ type SSOConnectionParameters struct {
 	// Additional email domains that will be allowed to sign in via the connection
 	// +kubebuilder:validation:Optional
 	AdditionalEmailDomains []*string `json:"additionalEmailDomains,omitempty" tf:"additional_email_domains,omitempty"`
+
+	// (Boolean) When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+	// When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+	// +kubebuilder:validation:Optional
+	BlockInvitations *bool `json:"blockInvitations,omitempty" tf:"block_invitations,omitempty"`
+
+	// new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+	// ID of the default role (see the castai_role data source) assigned to new users signing up through this SSO connection. The value is validated against the organization's roles when set on create or update. Leave unset for no default role - new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+	// +kubebuilder:validation:Optional
+	DefaultRoleID *string `json:"defaultRoleId,omitempty" tf:"default_role_id,omitempty"`
 
 	// (String) Email domain of the connection
 	// Email domain of the connection
@@ -254,6 +313,11 @@ type SSOConnectionParameters struct {
 	// Okta connector
 	// +kubebuilder:validation:Optional
 	Okta []OktaParameters `json:"okta,omitempty" tf:"okta,omitempty"`
+
+	// (String) CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+	// CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+	// +kubebuilder:validation:Optional
+	OrganizationID *string `json:"organizationId,omitempty" tf:"organization_id,omitempty"`
 
 	// (Boolean) When enabled, user groups from the identity provider will be synchronized with CAST AI. A sync auth token is generated on activation and stored in sync_auth_token.
 	// When enabled, user groups from the identity provider will be synchronized with CAST AI. A sync auth token is generated on activation and stored in sync_auth_token.

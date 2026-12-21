@@ -716,6 +716,22 @@ spec:
                           type: string
                       type: object
                     type: array
+                  scope:
+                    description: |-
+                      autoscaler version: v1.11.0. (see below for nested schema)
+                      Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
+                      Applies to DaemonSet workloads only. JVM workloads are not supported.
+                      Minimum required workload-autoscaler version: v1.11.0.
+                    items:
+                      properties:
+                        preset:
+                          description: |-
+                            (String) Defines the scope preset used to group recommendations.
+                            Defines the scope preset used to group recommendations.
+                            - SCOPE_PRESET_INSTANCE_TYPE - recommendations are calculated per node instance type.
+                          type: string
+                      type: object
+                    type: array
                   startup:
                     description: '(Block List, Max: 1) (see below for nested schema)'
                     items:
@@ -1429,6 +1445,22 @@ spec:
                             Defines the rollout type to be used when applying recommendations.
                             - NO_DISRUPTION - pods are restarted without causing service disruption.
                             - UNSPECIFIED - rollout type is not specified.
+                          type: string
+                      type: object
+                    type: array
+                  scope:
+                    description: |-
+                      autoscaler version: v1.11.0. (see below for nested schema)
+                      Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
+                      Applies to DaemonSet workloads only. JVM workloads are not supported.
+                      Minimum required workload-autoscaler version: v1.11.0.
+                    items:
+                      properties:
+                        preset:
+                          description: |-
+                            (String) Defines the scope preset used to group recommendations.
+                            Defines the scope preset used to group recommendations.
+                            - SCOPE_PRESET_INSTANCE_TYPE - recommendations are calculated per node instance type.
                           type: string
                       type: object
                     type: array
@@ -2223,6 +2255,22 @@ spec:
                             Defines the rollout type to be used when applying recommendations.
                             - NO_DISRUPTION - pods are restarted without causing service disruption.
                             - UNSPECIFIED - rollout type is not specified.
+                          type: string
+                      type: object
+                    type: array
+                  scope:
+                    description: |-
+                      autoscaler version: v1.11.0. (see below for nested schema)
+                      Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
+                      Applies to DaemonSet workloads only. JVM workloads are not supported.
+                      Minimum required workload-autoscaler version: v1.11.0.
+                    items:
+                      properties:
+                        preset:
+                          description: |-
+                            (String) Defines the scope preset used to group recommendations.
+                            Defines the scope preset used to group recommendations.
+                            - SCOPE_PRESET_INSTANCE_TYPE - recommendations are calculated per node instance type.
                           type: string
                       type: object
                     type: array

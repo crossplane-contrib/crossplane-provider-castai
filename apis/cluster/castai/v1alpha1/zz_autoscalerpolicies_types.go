@@ -76,6 +76,10 @@ type AutoScalerPoliciesInitParameters struct {
 	// Run the node autoscaler in scoped mode.
 	ScopedMode *bool `json:"scopedMode,omitempty" tf:"scoped_mode,omitempty"`
 
+	// (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
+	// Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
+	SoftZonalTopologySpreadingEnabled *bool `json:"softZonalTopologySpreadingEnabled,omitempty" tf:"soft_zonal_topology_spreading_enabled,omitempty"`
+
 	// (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)
 	// Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }.
 	UnschedulablePods []AutoScalerPoliciesUnschedulablePodsInitParameters `json:"unschedulablePods,omitempty" tf:"unschedulable_pods,omitempty"`
@@ -141,6 +145,10 @@ type AutoScalerPoliciesObservation struct {
 	// Run the node autoscaler in scoped mode.
 	ScopedMode *bool `json:"scopedMode,omitempty" tf:"scoped_mode,omitempty"`
 
+	// (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
+	// Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
+	SoftZonalTopologySpreadingEnabled *bool `json:"softZonalTopologySpreadingEnabled,omitempty" tf:"soft_zonal_topology_spreading_enabled,omitempty"`
+
 	// (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)
 	// Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }.
 	UnschedulablePods []AutoScalerPoliciesUnschedulablePodsObservation `json:"unschedulablePods,omitempty" tf:"unschedulable_pods,omitempty"`
@@ -185,6 +193,11 @@ type AutoScalerPoliciesParameters struct {
 	// Run the node autoscaler in scoped mode.
 	// +kubebuilder:validation:Optional
 	ScopedMode *bool `json:"scopedMode,omitempty" tf:"scoped_mode,omitempty"`
+
+	// (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
+	// Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
+	// +kubebuilder:validation:Optional
+	SoftZonalTopologySpreadingEnabled *bool `json:"softZonalTopologySpreadingEnabled,omitempty" tf:"soft_zonal_topology_spreading_enabled,omitempty"`
 
 	// (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)
 	// Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }.

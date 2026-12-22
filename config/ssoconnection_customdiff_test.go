@@ -1,63 +1,95 @@
 package config
 
 import (
+	"strings"
 	"testing"
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 )
 
-func ssoCustomDiffs(t *testing.T) map[string]ujconfig.CustomDiff {
+func ssoResources(t *testing.T) map[string]*ujconfig.Resource {
 	t.Helper()
-	out := map[string]ujconfig.CustomDiff{}
+	out := map[string]*ujconfig.Resource{}
 	for name, p := range map[string]*ujconfig.Provider{
 		"Cluster":    GetProvider(false),
 		"Namespaced": GetProviderNamespaced(false),
 	} {
-		fn := p.Resources["castai_sso_connection"].TerraformCustomDiff
-		if fn == nil {
+		r := p.Resources["castai_sso_connection"]
+		if r.TerraformCustomDiff == nil {
 			t.Fatalf("%s: castai_sso_connection has no TerraformCustomDiff", name)
 		}
-		out[name] = fn
+		out[name] = r
 	}
 	return out
 }
 
+// createSSO runs the diff and Create the way Upjet does for a new object. It
+// returns the Create error, or reachedUpstream if our check let it through:
+// upstream Create panics on the nil meta before it can call the API.
+func createSSO(t *testing.T, r *ujconfig.Resource, params map[string]any) (errMsg string, reachedUpstream bool) {
+	t.Helper()
+	raw, err := schema.JSONMapToStateValue(params, r.TerraformResource.CoreConfigSchema())
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := &terraform.InstanceState{RawConfig: raw, RawPlan: raw}
+	cfg := terraform.NewResourceConfigRaw(params)
+	diff, err := schema.InternalMap(r.TerraformResource.Schema).Diff(t.Context(), state, cfg, r.TerraformResource.CustomizeDiff, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Observe runs this too, also while deleting, so it must never error.
+	if diff, err = r.TerraformCustomDiff(diff, state, cfg); err != nil {
+		t.Fatalf("custom diff must not error, it would block deletion: %v", err)
+	}
+	diff.RawConfig = raw
+
+	defer func() {
+		if recover() != nil {
+			reachedUpstream = true
+		}
+	}()
+	_, diags := r.TerraformResource.Apply(t.Context(), state, diff, nil)
+	if diags.HasError() {
+		errMsg = diags[0].Summary
+	}
+	return errMsg, false
+}
+
 // Upstream Create only warns when block_invitations is set without
 // organization_id, so the resource went Ready while the setting was never
-// sent. Creating it is rejected instead. Existing resources are never
-// blocked, so they can still be deleted; upstream Update already errors.
+// sent. Creating it is rejected instead. The rejected object can still be
+// deleted, because the check only runs in Create.
 func TestSSOConnectionBlockInvitationsNeedsOrganizationID(t *testing.T) {
 	on, off := true, false
 	cases := map[string]struct {
-		block    *bool
-		org      string
-		existing bool
-		wantErr  bool
+		block   *bool
+		org     string
+		wantErr bool
 	}{
-		"CreateTrueWithoutOrg":  {block: &on, wantErr: true},
-		"CreateFalseWithoutOrg": {block: &off, wantErr: true},
-		"CreateWithOrg":         {block: &on, org: "org-1"},
-		"CreateWithoutBlock":    {},
-		"ExistingNotBlocked":    {block: &on, existing: true},
+		"TrueWithoutOrg":  {block: &on, wantErr: true},
+		"FalseWithoutOrg": {block: &off, wantErr: true},
+		"WithOrg":         {block: &on, org: "org-1"},
+		"WithoutBlock":    {},
 	}
-	for pname, fn := range ssoCustomDiffs(t) {
+	for pname, r := range ssoResources(t) {
 		for name, tc := range cases {
 			t.Run(pname+"/"+name, func(t *testing.T) {
-				cfg := map[string]any{"name": "my-sso"}
+				params := map[string]any{"name": "my-sso", "email_domain": "example.com", "okta": []any{map[string]any{"client_id": "test"}}}
 				if tc.block != nil {
-					cfg["block_invitations"] = *tc.block
+					params["block_invitations"] = *tc.block
 				}
 				if tc.org != "" {
-					cfg["organization_id"] = tc.org
+					params["organization_id"] = tc.org
 				}
-				var state *terraform.InstanceState
-				if tc.existing {
-					state = &terraform.InstanceState{ID: "abc"}
+				errMsg, reached := createSSO(t, r, params)
+				if got := strings.Contains(errMsg, "blockInvitations requires organizationId"); got != tc.wantErr {
+					t.Errorf("got error %q, want rejected=%t", errMsg, tc.wantErr)
 				}
-				_, err := fn(&terraform.InstanceDiff{}, state, terraform.NewResourceConfigRaw(cfg))
-				if (err != nil) != tc.wantErr {
-					t.Errorf("got err=%v, want error=%t", err, tc.wantErr)
+				if reached == tc.wantErr {
+					t.Errorf("reached upstream Create: got %t, want %t", reached, !tc.wantErr)
 				}
 			})
 		}
@@ -78,13 +110,13 @@ func TestSSOConnectionOrganizationIDCanOnlyBeSetOnce(t *testing.T) {
 		"Changed":      {old: "org-a", new: "org-b", wantForceNew: true},
 		"Removed":      {old: "org-a", new: "", wantForceNew: true},
 	}
-	for pname, fn := range ssoCustomDiffs(t) {
+	for pname, r := range ssoResources(t) {
 		for name, tc := range cases {
 			t.Run(pname+"/"+name, func(t *testing.T) {
 				diff := &terraform.InstanceDiff{Attributes: map[string]*terraform.ResourceAttrDiff{
 					"organization_id": {Old: tc.old, New: tc.new},
 				}}
-				out, err := fn(diff, &terraform.InstanceState{ID: "abc"}, terraform.NewResourceConfigRaw(map[string]any{"name": "my-sso"}))
+				out, err := r.TerraformCustomDiff(diff, &terraform.InstanceState{ID: "abc"}, terraform.NewResourceConfigRaw(map[string]any{"name": "my-sso"}))
 				if err != nil {
 					t.Fatal(err)
 				}

@@ -1,9 +1,10 @@
 package ssoconnation
 
 import (
-	"errors"
+	"context"
 
 	"github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 )
@@ -16,14 +17,14 @@ func Configure(p *config.Provider) {
 		// organization_id is new in v9.30.0 and Required+ForceNew upstream.
 		// Connections created before it have none, and Upjet rejects any
 		// change to a ForceNew field, so they could never add it. Keep it
-		// optional and not ForceNew; ssoConnectionCustomDiff only allows
-		// setting it while it is empty.
+		// optional and not ForceNew; lockOrganizationID only allows setting
+		// it while it is empty.
 		if s, ok := r.TerraformResource.Schema["organization_id"]; ok {
 			s.Required = false
 			s.Optional = true
 			s.ForceNew = false
 		}
-		r.TerraformCustomDiff = ssoConnectionCustomDiff
+		r.TerraformCustomDiff = lockOrganizationID
 		r.LateInitializer = config.LateInitializer{
 			IgnoredFields: []string{
 				// block_invitations mirrors an org-wide setting. Upstream resets it
@@ -38,51 +39,45 @@ func Configure(p *config.Provider) {
 				"default_role_id",
 			},
 		}
+		rejectBlockInvitationsWithoutOrganizationID(r)
 		keepTXTRecordInStatus(r)
 	})
-}
-
-// ssoConnectionCustomDiff adds the checks that upstream gets from
-// organization_id being Required and ForceNew.
-func ssoConnectionCustomDiff(diff *terraform.InstanceDiff, state *terraform.InstanceState, cfg *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
-	if state != nil && state.ID != "" {
-		lockOrganizationID(diff)
-		return diff, nil
-	}
-	return diff, rejectBlockInvitationsWithoutOrganizationID(cfg)
 }
 
 // lockOrganizationID marks a change to an organization_id that is already set
 // as ForceNew, so Upjet rejects the update. A connection can't move to another
 // org, and its settings would go to the new one. Upjet only checks this on
 // update, so deleting is never blocked.
-func lockOrganizationID(diff *terraform.InstanceDiff) {
+func lockOrganizationID(diff *terraform.InstanceDiff, _ *terraform.InstanceState, _ *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
 	if diff == nil {
-		return
+		return nil, nil
 	}
 	if ad, ok := diff.Attributes["organization_id"]; ok && ad != nil && ad.Old != "" && ad.New != ad.Old {
 		ad.RequiresNew = true
 	}
+	return diff, nil
 }
 
 // rejectBlockInvitationsWithoutOrganizationID rejects creating a connection
 // with block_invitations but no organization_id. Upstream Create then only
 // warns and never sends the setting, so the resource would go Ready showing a
-// value that was never applied. It only runs on create, so deleting is never
-// blocked, and upstream Update already returns an error.
-func rejectBlockInvitationsWithoutOrganizationID(cfg *terraform.ResourceConfig) error {
-	if cfg == nil {
-		return nil
+// value that was never applied. The check wraps Create instead of using the
+// custom diff because Upjet also runs the diff while deleting: an error there
+// would keep the finalizer on a connection that was never created. Upstream
+// Update already returns an error.
+func rejectBlockInvitationsWithoutOrganizationID(r *config.Resource) {
+	create := r.TerraformResource.CreateContext
+	if create == nil {
+		return
 	}
-	if _, ok := cfg.Get("block_invitations"); !ok {
-		return nil
-	}
-	if v, ok := cfg.Get("organization_id"); ok {
-		if s, _ := v.(string); s != "" {
-			return nil
+	r.TerraformResource.CreateContext = func(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
+		org, _ := d.Get("organization_id").(string)
+		raw := d.GetRawConfig()
+		if org == "" && !raw.IsNull() && !raw.GetAttr("block_invitations").IsNull() {
+			return diag.Errorf("blockInvitations requires organizationId: without it the setting is never sent to Cast AI. Set organizationId or remove blockInvitations")
 		}
+		return create(ctx, d, meta)
 	}
-	return errors.New("blockInvitations requires organizationId: without it the setting is never sent to Cast AI. Set organizationId or remove blockInvitations")
 }
 
 // keepTXTRecordInStatus undoes upstream's sensitive flag on the TXT record.

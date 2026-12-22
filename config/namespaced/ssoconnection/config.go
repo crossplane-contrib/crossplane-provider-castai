@@ -14,15 +14,16 @@ func Configure(p *config.Provider) {
 		r.ShortGroup = ""
 		r.Kind = "SSOConnection"
 		// organization_id is new in v9.30.0 and Required+ForceNew upstream.
-		// Connections created before it have none, and Crossplane applies
-		// changes without a plan to review, so ForceNew would silently recreate
-		// them once it is set. Keep it optional and updatable in place.
+		// Connections created before it have none, and Upjet rejects any
+		// change to a ForceNew field, so they could never add it. Keep it
+		// optional and not ForceNew; ssoConnectionCustomDiff only allows
+		// setting it while it is empty.
 		if s, ok := r.TerraformResource.Schema["organization_id"]; ok {
 			s.Required = false
 			s.Optional = true
 			s.ForceNew = false
 		}
-		r.TerraformCustomDiff = rejectBlockInvitationsWithoutOrganizationID
+		r.TerraformCustomDiff = ssoConnectionCustomDiff
 		r.LateInitializer = config.LateInitializer{
 			IgnoredFields: []string{
 				// block_invitations mirrors an org-wide setting. Upstream resets it
@@ -41,25 +42,47 @@ func Configure(p *config.Provider) {
 	})
 }
 
-// rejectBlockInvitationsWithoutOrganizationID rejects creating a connection
-// with block_invitations but no organization_id. Making organization_id
-// optional allows that, and upstream Create then only warns and never sends
-// the setting, so the resource would go Ready showing a value that was never
-// applied. Existing resources are not blocked, so they can always be deleted,
-// and upstream Update already returns an error.
-func rejectBlockInvitationsWithoutOrganizationID(diff *terraform.InstanceDiff, state *terraform.InstanceState, cfg *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
-	if (state != nil && state.ID != "") || cfg == nil {
+// ssoConnectionCustomDiff adds the checks that upstream gets from
+// organization_id being Required and ForceNew.
+func ssoConnectionCustomDiff(diff *terraform.InstanceDiff, state *terraform.InstanceState, cfg *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
+	if state != nil && state.ID != "" {
+		lockOrganizationID(diff)
 		return diff, nil
 	}
+	return diff, rejectBlockInvitationsWithoutOrganizationID(cfg)
+}
+
+// lockOrganizationID marks a change to an organization_id that is already set
+// as ForceNew, so Upjet rejects the update. A connection can't move to another
+// org, and its settings would go to the new one. Upjet only checks this on
+// update, so deleting is never blocked.
+func lockOrganizationID(diff *terraform.InstanceDiff) {
+	if diff == nil {
+		return
+	}
+	if ad, ok := diff.Attributes["organization_id"]; ok && ad != nil && ad.Old != "" && ad.New != ad.Old {
+		ad.RequiresNew = true
+	}
+}
+
+// rejectBlockInvitationsWithoutOrganizationID rejects creating a connection
+// with block_invitations but no organization_id. Upstream Create then only
+// warns and never sends the setting, so the resource would go Ready showing a
+// value that was never applied. It only runs on create, so deleting is never
+// blocked, and upstream Update already returns an error.
+func rejectBlockInvitationsWithoutOrganizationID(cfg *terraform.ResourceConfig) error {
+	if cfg == nil {
+		return nil
+	}
 	if _, ok := cfg.Get("block_invitations"); !ok {
-		return diff, nil
+		return nil
 	}
 	if v, ok := cfg.Get("organization_id"); ok {
 		if s, _ := v.(string); s != "" {
-			return diff, nil
+			return nil
 		}
 	}
-	return nil, errors.New("blockInvitations requires organizationId: without it the setting is never sent to Cast AI. Set organizationId or remove blockInvitations")
+	return errors.New("blockInvitations requires organizationId: without it the setting is never sent to Cast AI. Set organizationId or remove blockInvitations")
 }
 
 // keepTXTRecordInStatus undoes upstream's sensitive flag on the TXT record.

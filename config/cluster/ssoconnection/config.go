@@ -19,6 +19,20 @@ func Configure(p *config.Provider) {
 			s.Optional = true
 			s.ForceNew = false
 		}
+		r.LateInitializer = config.LateInitializer{
+			IgnoredFields: []string{
+				// block_invitations mirrors an org-wide setting. Upstream resets it
+				// to false on delete whenever it is in the config, and Upjet builds
+				// the config from the spec. If it were late-initialized, deleting
+				// the SSOConnection would turn off invitation blocking for the
+				// whole organization even though the user never set it.
+				"block_invitations",
+				// The API reports the default role even when it was set in the
+				// console. Copying it into the spec would revert later console
+				// changes.
+				"default_role_id",
+			},
+		}
 		// schema.json flattens this computed list to list(object), which drops
 		// per-field sensitivity. Restore what upstream marks sensitive.
 		if s, ok := r.TerraformResource.Schema["email_domain_validation"]; ok {

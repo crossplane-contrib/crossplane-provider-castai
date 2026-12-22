@@ -12993,6 +12993,16 @@ func (in *EmailDomainValidationObservation) DeepCopyInto(out *EmailDomainValidat
 		*out = new(string)
 		**out = **in
 	}
+	if in.TxtRecordName != nil {
+		in, out := &in.TxtRecordName, &out.TxtRecordName
+		*out = new(string)
+		**out = **in
+	}
+	if in.TxtRecordValue != nil {
+		in, out := &in.TxtRecordValue, &out.TxtRecordValue
+		*out = new(string)
+		**out = **in
+	}
 	if in.Verified != nil {
 		in, out := &in.Verified, &out.Verified
 		*out = new(bool)

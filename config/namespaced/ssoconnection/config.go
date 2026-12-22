@@ -33,13 +33,17 @@ func Configure(p *config.Provider) {
 				"default_role_id",
 			},
 		}
-		// schema.json flattens this computed list to list(object), which drops
-		// per-field sensitivity. Restore what upstream marks sensitive.
+		// Upstream marks the TXT record sensitive, but the API returns it only
+		// once and Read keeps it from the previous state. Upjet rebuilds that
+		// state from status.atProvider, not from the connection secret, so in
+		// the secret the record is lost on restart and the next update issues a
+		// new one that no longer matches DNS. It is published in public DNS
+		// anyway, so keep it in status.
 		if s, ok := r.TerraformResource.Schema["email_domain_validation"]; ok {
 			if res, ok := s.Elem.(*schema.Resource); ok {
 				for _, f := range []string{"txt_record_name", "txt_record_value"} {
 					if fs, ok := res.Schema[f]; ok {
-						fs.Sensitive = true
+						fs.Sensitive = false
 					}
 				}
 			}

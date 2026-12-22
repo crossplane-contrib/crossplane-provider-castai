@@ -71,6 +71,12 @@ type EmailDomainValidationObservation struct {
 	// (String)
 	Status *string `json:"status,omitempty" tf:"status,omitempty"`
 
+	// (String)
+	TxtRecordName *string `json:"txtRecordName,omitempty" tf:"txt_record_name,omitempty"`
+
+	// (String)
+	TxtRecordValue *string `json:"txtRecordValue,omitempty" tf:"txt_record_value,omitempty"`
+
 	// (Boolean)
 	Verified *bool `json:"verified,omitempty" tf:"verified,omitempty"`
 }

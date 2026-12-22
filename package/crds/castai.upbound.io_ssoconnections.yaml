@@ -555,6 +555,12 @@ spec:
                         status:
                           description: (String)
                           type: string
+                        txtRecordName:
+                          description: (String)
+                          type: string
+                        txtRecordValue:
+                          description: (String)
+                          type: string
                         verified:
                           description: (Boolean)
                           type: boolean

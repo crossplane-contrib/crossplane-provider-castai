@@ -38,8 +38,8 @@ func TestV930CompatibilityOverrides(t *testing.T) {
 				t.Fatal("castai_sso_connection: email_domain_validation has no nested schema")
 			}
 			for _, f := range []string{"txt_record_name", "txt_record_value"} {
-				if s := edv.Schema[f]; s == nil || !s.Sensitive {
-					t.Errorf("castai_sso_connection: email_domain_validation.%s is not sensitive", f)
+				if s := edv.Schema[f]; s == nil || s.Sensitive {
+					t.Errorf("castai_sso_connection: email_domain_validation.%s is sensitive, want it kept in status", f)
 				}
 			}
 

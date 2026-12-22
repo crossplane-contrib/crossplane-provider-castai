@@ -14,5 +14,13 @@ func Configure(p *config.Provider) {
 				Type: "github.com/crossplane-contrib/crossplane-provider-castai/apis/cluster/castai/v1alpha1.EksClusterId",
 			},
 		}
+		r.LateInitializer = config.LateInitializer{
+			IgnoredFields: []string{
+				// Upstream leaves this unmanaged when it is not in the config,
+				// but Read still reports the API's value. Without this, Crossplane
+				// would start managing it and revert changes made in the console.
+				"soft_zonal_topology_spreading_enabled",
+			},
+		}
 	})
 }

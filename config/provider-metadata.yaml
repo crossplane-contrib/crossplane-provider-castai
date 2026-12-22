@@ -300,6 +300,7 @@ resources:
             partial_template_matching_enabled: (Boolean) Use partial template matching when deciding which custom node template to select.
             pod_pinner: (Block List) Pod Pinner component settings. (see below for nested schema)
             scoped_mode: (Boolean) Run the node autoscaler in scoped mode.
+            soft_zonal_topology_spreading_enabled: (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
             spot_instances: (all nested fields) — manage via Node Templates
             unschedulable_pods: (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)
             unschedulable_pods.custom_instances_enabled: — manage via Node Templates
@@ -1169,6 +1170,31 @@ resources:
             - |-
               # Import EKS cluster user ARN resource by specifying the CAST AI cluster ID.
               terraform import castai_eks_user_arn.castai_user_arn e3daba12-2b5f-4c2e-9d3a-c7e91f2b8a11
+    castai_enterprise_child_organization:
+        subCategory: ""
+        description: 'CAST AI child organization under an enterprise organization. An organization that still has clusters cannot be destroyed until those clusters are removed. Users with an enterprise role are added to the new organization automatically. Import ID format: <enterprise_id>/<child_org_id>.'
+        name: castai_enterprise_child_organization
+        title: castai_enterprise_child_organization Resource - CAST AI
+        examples:
+            - name: team_a
+              manifest: |-
+                {
+                  "enterprise_id": "${var.enterprise_id}",
+                  "lifecycle": [
+                    {
+                      "prevent_destroy": true
+                    }
+                  ],
+                  "name": "team-a"
+                }
+              references:
+                enterprise_id: var.enterprise_id
+        argumentDocs:
+            create_time: (String) Time the child organization was created, in RFC3339 format.
+            enterprise_id: (String) Enterprise organization ID.
+            id: (String) The ID of this resource.
+            name: (String) Name of the child organization. Names must be unique within the enterprise; a duplicate name is rejected by the API. Renaming is done in place.
+        importStatements: []
     castai_enterprise_group Resource - CAST AI:
         subCategory: ""
         description: CAST AI Enterprise Group resource.
@@ -1615,6 +1641,7 @@ resources:
             eks_image_family: '(String) Image OS Family to use when provisioning node in EKS. If both image and family are provided, the system will use provided image and provisioning logic for given family. If only image family is provided, the system will attempt to resolve the latest image from that family based on kubernetes version and node architecture. If image family is omitted, a default family (based on cloud provider) will be used. See Cast.ai documentation for details. Possible values: (al2,al2023,bottlerocket)'
             ena_queue_count_per_interface: (Number) Number of ENA queues per network interface.
             enable_encryption_at_host: (Boolean) Whether to enable encryption at host for provisioned nodes. See https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption#encryption-at-host---end-to-end-encryption-for-your-vm-data
+            enable_private_nodes: (Boolean) Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP). Set to false to always give CAST-created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
             ephemeral_os_disk: '(Block List, Max: 1) Ephemeral OS disk configuration for CAST provisioned nodes (see below for nested schema)'
             gke: '(Block List, Max: 1) (see below for nested schema)'
             id: (String) The ID of this resource.
@@ -1653,6 +1680,7 @@ resources:
             read: (String)
             secondary_boot_disks: (Block List) Secondary boot disks to be attached to provisioned nodes. Can be used to preload container images or arbitrary data on new nodes. (see below for nested schema)
             secondary_ip_range: '(Block List, Max: 1) Secondary IP range configuration for pods in GKE nodes (see below for nested schema)'
+            secure_boot: (Boolean) Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See Secure Boot)
             security_groups: (List of String) Cluster's security groups configuration for CAST provisioned nodes
             ssh_public_key: (String) SSH public key to be used for provisioned nodes
             subnets: (List of String) Subnet ids to be used for provisioned nodes
@@ -1893,10 +1921,10 @@ resources:
         argumentDocs:
             cluster_id: (String) CAST AI cluster ID to register
             id: (String) Resource ID (same as cluster_id)
-            omni_agent_version: (String) Version of the omni agent running on the cluster. Required for OMNI_AGENT and omitted for OMNI_CONNECT.
+            omni_agent_version: (String) Version of the omni agent running on the cluster. Required for VIRTUALNODE and omitted for NATIVE.
             organization_id: (String) CAST AI organization ID
             pod_cidr: (String) Pod CIDR of the cluster.
-            provisioning_mode: '(String) Provisioning component used by the cluster: OMNI_AGENT or OMNI_CONNECT. Omit to preserve legacy OMNI_AGENT behavior.'
+            provisioning_mode: '(String) Cluster registration mode: VIRTUALNODE or NATIVE. Omit to preserve VIRTUALNODE behavior.'
             status: (Attributes) Current status of the cluster to report on registration. (see below for nested schema)
         importStatements: []
     castai_organization_group:
@@ -2842,7 +2870,7 @@ resources:
             read: (String)
             service_account_id: (String) ID of the service account.
             timeouts: (Block, Optional) (see below for nested schema)
-            token: (String) The token of the service account key used for authentication.
+            token: (String, Sensitive) The token of the service account key used for authentication.
             update: (String)
         importStatements: []
     castai_sso_connection:
@@ -2862,15 +2890,19 @@ resources:
                     }
                   ],
                   "email_domain": "aad_connection@test.com",
-                  "name": "aad_connection"
+                  "name": "aad_connection",
+                  "organization_id": "${var.organization_id}"
                 }
               references:
                 aad.ad_domain: azuread_application.castai_sso.publisher_domain
                 aad.client_id: azuread_application.castai_sso.client_id
                 aad.client_secret: azuread_application_password.castai_sso.value
+                organization_id: var.organization_id
             - name: keycloak
               manifest: |-
                 {
+                  "block_invitations": true,
+                  "default_role_id": "6fc95bd7-6049-4735-80b0-ce5ccde71cb1",
                   "email_domain": "example.com",
                   "name": "keycloak_connection",
                   "oidc": [
@@ -2879,30 +2911,42 @@ resources:
                       "client_secret": "${var.keycloak_client_secret}",
                       "issuer_url": "https://keycloak.example.com/realms/my-realm"
                     }
-                  ]
+                  ],
+                  "organization_id": "${var.organization_id}"
                 }
               references:
                 oidc.client_secret: var.keycloak_client_secret
+                organization_id: var.organization_id
         argumentDocs:
             aad: '(Block List, Max: 1) Azure AD connector (see below for nested schema)'
             ad_domain: (String) Azure AD domain
             additional_email_domains: (List of String) Additional email domains that will be allowed to sign in via the connection
+            block_invitations: '(Boolean) When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.'
             client_id: (String) Azure AD client ID
             client_secret: (String, Sensitive) Azure AD client secret
             create: (String)
+            default_role_id: '(String) ID of the default role (see the castai_role data source) assigned to new users signing up through this SSO connection. The value is validated against the organization''s roles when set on create or update. Leave unset for no default role - new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.'
             delete: (String)
+            domain: (String)
             email_domain: (String) Email domain of the connection
+            email_domain_validation: '(List of Object) Verification state of the connection''s claimed email domains. The verification record is returned by the API exactly once when it is issued: pending claims without a record get one issued automatically (via the regenerate-tokens endpoint) and it is persisted in state; already issued records are never rotated by the provider. For each pending domain, publish txt_record_name/txt_record_value as a DNS TXT record; CAST AI re-checks DNS automatically until the claim is verified. (see below for nested schema)'
             id: (String) The ID of this resource.
             issuer_url: (String) Issuer URL of the OpenID Connect provider
+            last_check_outcome: (String)
             name: (String) Connection name
             oidc: '(Block List, Max: 1) OIDC connector (e.g. Keycloak) (see below for nested schema)'
             okta: '(Block List, Max: 1) Okta connector (see below for nested schema)'
             okta_domain: (String) Okta domain
+            organization_id: (String) CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+            status: (String)
             sync_auth_token: (String, Sensitive) Auth token generated when synchronize_user_groups is enabled. Only populated on the transition from false to true.
             synchronize_user_groups: (Boolean) When enabled, user groups from the identity provider will be synchronized with CAST AI. A sync auth token is generated on activation and stored in sync_auth_token.
             timeouts: (Block, Optional) (see below for nested schema)
+            txt_record_name: (String)
+            txt_record_value: (String)
             type: (String) OIDC connection type (TYPE_BACK_CHANNEL or TYPE_FRONT_CHANNEL)
             update: (String)
+            verified: (Boolean)
         importStatements: []
     castai_workload_custom_metrics_data_source:
         subCategory: ""
@@ -3120,6 +3164,11 @@ resources:
                       "type": "NO_DISRUPTION"
                     }
                   ],
+                  "scope": [
+                    {
+                      "preset": "SCOPE_PRESET_INSTANCE_TYPE"
+                    }
+                  ],
                   "startup": [
                     {
                       "period_seconds": 240,
@@ -3211,10 +3260,15 @@ resources:
                 If not specified, the workload will receive standard recommendations without startup considerations.
             predictive_scaling: '(Block List, Max: 1) (see below for nested schema)'
             prefer_one_by_one: (Boolean) Defines if pods should be restarted one by one to avoid service disruption.
+            preset: (String) Defines the scope preset used to group recommendations.
             read: (String)
             requests_on_startup: '(Block List, Max: 1) Defines the resource requests to use during startup. (see below for nested schema)'
             rollout_behavior: '(Block List, Max: 1) Defines the rollout behavior used when applying recommendations. Prerequisites:'
             rules: '(Block List, Min: 1) (see below for nested schema)'
+            scope: |-
+                (Block List, Max: 1) Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
+                Applies to DaemonSet workloads only. JVM workloads are not supported.
+                Minimum required workload-autoscaler version: v1.11.0. (see below for nested schema)
             startup: '(Block List, Max: 1) (see below for nested schema)'
             threshold: (Number) Defines the confidence threshold for applying recommendations. The smaller number indicates that we require fewer metrics data points to apply recommendations - changing this value can cause applying less precise recommendations. Do not change the default unless you want to optimize with fewer data points (e.g., short-lived workloads).
             timeouts: (Block, Optional) (see below for nested schema)

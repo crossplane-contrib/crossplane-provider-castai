@@ -189,7 +189,7 @@ func rebalancingScheduleReconciler(mgr restartManager, p *ujconfig.Provider, gvk
 	}
 	cb.inner = tjcontroller.NewAPICallbacks(mgr, xpresource.ManagedKind(gvk), tjcontroller.WithStatusUpdates(false))
 	return managed.NewReconciler(mgr, xpresource.ManagedKind(gvk),
-		managed.WithExternalConnector(tjcontroller.NewTerraformPluginSDKAsyncConnector(mgr.GetClient(), ots, TerraformSetupBuilder("9.22.0"), p.Resources["castai_rebalancing_schedule"],
+		managed.WithExternalConnector(tjcontroller.NewTerraformPluginSDKAsyncConnector(mgr.GetClient(), ots, TerraformSetupBuilder("9.30.0"), p.Resources["castai_rebalancing_schedule"],
 			tjcontroller.WithTerraformPluginSDKAsyncLogger(logging.NewNopLogger()),
 			tjcontroller.WithTerraformPluginSDKAsyncCallbackProvider(cb),
 			tjcontroller.WithTerraformPluginSDKAsyncManagementPolicies(true))),

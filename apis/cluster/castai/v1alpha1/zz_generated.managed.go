@@ -907,6 +907,56 @@ func (mg *EksUserArn) SetWriteConnectionSecretToReference(r *xpv2.SecretReferenc
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
+// GetCondition of this EnterpriseChildOrganization.
+func (mg *EnterpriseChildOrganization) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetDeletionPolicy of this EnterpriseChildOrganization.
+func (mg *EnterpriseChildOrganization) GetDeletionPolicy() xpv2.DeletionPolicy {
+	return mg.Spec.DeletionPolicy
+}
+
+// GetManagementPolicies of this EnterpriseChildOrganization.
+func (mg *EnterpriseChildOrganization) GetManagementPolicies() xpv2.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this EnterpriseChildOrganization.
+func (mg *EnterpriseChildOrganization) GetProviderConfigReference() *xpv2.Reference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this EnterpriseChildOrganization.
+func (mg *EnterpriseChildOrganization) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this EnterpriseChildOrganization.
+func (mg *EnterpriseChildOrganization) SetConditions(c ...xpv2.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetDeletionPolicy of this EnterpriseChildOrganization.
+func (mg *EnterpriseChildOrganization) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+	mg.Spec.DeletionPolicy = r
+}
+
+// SetManagementPolicies of this EnterpriseChildOrganization.
+func (mg *EnterpriseChildOrganization) SetManagementPolicies(r xpv2.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this EnterpriseChildOrganization.
+func (mg *EnterpriseChildOrganization) SetProviderConfigReference(r *xpv2.Reference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this EnterpriseChildOrganization.
+func (mg *EnterpriseChildOrganization) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
 // GetCondition of this EnterpriseGroup.
 func (mg *EnterpriseGroup) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)

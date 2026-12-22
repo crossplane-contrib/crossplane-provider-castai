@@ -449,6 +449,10 @@ type GkeInitParameters struct {
 	// Type of boot disk attached to the node. (See [disk types](https://cloud.google.com/compute/docs/disks#pdspecs)). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
 	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
 
+	// created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+	// Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP). Set to false to always give CAST-created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+	EnablePrivateNodes *bool `json:"enablePrivateNodes,omitempty" tf:"enable_private_nodes,omitempty"`
+
 	// (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
 	// Loadboalancer configuration for CAST provisioned nodes
 	Loadbalancers []GkeLoadbalancersInitParameters `json:"loadbalancers,omitempty" tf:"loadbalancers,omitempty"`
@@ -491,6 +495,10 @@ type GkeInitParameters struct {
 	// (Block List, Max: 1) Secondary IP range configuration for pods in GKE nodes (see below for nested schema)
 	// Secondary IP range configuration for pods in GKE nodes
 	SecondaryIPRange []SecondaryIPRangeInitParameters `json:"secondaryIpRange,omitempty" tf:"secondary_ip_range,omitempty"`
+
+	// (Boolean) Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See Secure Boot)
+	// Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))
+	SecureBoot *bool `json:"secureBoot,omitempty" tf:"secure_boot,omitempty"`
 
 	// (Boolean) Use ephemeral storage local SSD. Defaults to false
 	// Use ephemeral storage local SSD. Defaults to false
@@ -542,6 +550,10 @@ type GkeObservation struct {
 	// Type of boot disk attached to the node. (See [disk types](https://cloud.google.com/compute/docs/disks#pdspecs)). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
 	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
 
+	// created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+	// Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP). Set to false to always give CAST-created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+	EnablePrivateNodes *bool `json:"enablePrivateNodes,omitempty" tf:"enable_private_nodes,omitempty"`
+
 	// (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
 	// Loadboalancer configuration for CAST provisioned nodes
 	Loadbalancers []GkeLoadbalancersObservation `json:"loadbalancers,omitempty" tf:"loadbalancers,omitempty"`
@@ -585,6 +597,10 @@ type GkeObservation struct {
 	// Secondary IP range configuration for pods in GKE nodes
 	SecondaryIPRange []SecondaryIPRangeObservation `json:"secondaryIpRange,omitempty" tf:"secondary_ip_range,omitempty"`
 
+	// (Boolean) Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See Secure Boot)
+	// Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))
+	SecureBoot *bool `json:"secureBoot,omitempty" tf:"secure_boot,omitempty"`
+
 	// (Boolean) Use ephemeral storage local SSD. Defaults to false
 	// Use ephemeral storage local SSD. Defaults to false
 	UseEphemeralStorageLocalSsd *bool `json:"useEphemeralStorageLocalSsd,omitempty" tf:"use_ephemeral_storage_local_ssd,omitempty"`
@@ -600,6 +616,11 @@ type GkeParameters struct {
 	// Type of boot disk attached to the node. (See [disk types](https://cloud.google.com/compute/docs/disks#pdspecs)). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
 	// +kubebuilder:validation:Optional
 	DiskType *string `json:"diskType,omitempty" tf:"disk_type,omitempty"`
+
+	// created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+	// Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP). Set to false to always give CAST-created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+	// +kubebuilder:validation:Optional
+	EnablePrivateNodes *bool `json:"enablePrivateNodes,omitempty" tf:"enable_private_nodes,omitempty"`
 
 	// (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
 	// Loadboalancer configuration for CAST provisioned nodes
@@ -652,6 +673,11 @@ type GkeParameters struct {
 	// Secondary IP range configuration for pods in GKE nodes
 	// +kubebuilder:validation:Optional
 	SecondaryIPRange []SecondaryIPRangeParameters `json:"secondaryIpRange,omitempty" tf:"secondary_ip_range,omitempty"`
+
+	// (Boolean) Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See Secure Boot)
+	// Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))
+	// +kubebuilder:validation:Optional
+	SecureBoot *bool `json:"secureBoot,omitempty" tf:"secure_boot,omitempty"`
 
 	// (Boolean) Use ephemeral storage local SSD. Defaults to false
 	// Use ephemeral storage local SSD. Defaults to false

@@ -27,6 +27,7 @@ var ExternalNameConfigs = map[string]config.ExternalName{
 	"castai_eks_cluster":                         config.IdentifierFromProvider,
 	"castai_eks_clusterid":                       config.IdentifierFromProvider,
 	"castai_eks_user_arn":                        config.IdentifierFromProvider,
+	"castai_enterprise_child_organization":       config.IdentifierFromProvider,
 	"castai_enterprise_group":                    config.IdentifierFromProvider,
 	"castai_enterprise_role_binding":             config.IdentifierFromProvider,
 	"castai_enterprise_service_account":          config.IdentifierFromProvider,

@@ -1,0 +1,12 @@
+apiVersion: castai.upbound.io/v1alpha1
+kind: EnterpriseChildOrganization
+metadata:
+  annotations:
+    meta.upbound.io/example-id: castai/v1alpha1/enterprisechildorganization
+  labels:
+    testing.upbound.io/example-name: team_a
+  name: team-a
+spec:
+  forProvider:
+    enterpriseId: ${var.enterprise_id}
+    name: team-a

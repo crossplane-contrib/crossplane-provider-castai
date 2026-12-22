@@ -75,6 +75,8 @@ spec:
       - enabled: true
     rolloutBehavior:
     - type: NO_DISRUPTION
+    scope:
+    - preset: SCOPE_PRESET_INSTANCE_TYPE
     startup:
     - periodSeconds: 240
       twoPhaseRecommendations:

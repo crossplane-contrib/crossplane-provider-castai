@@ -9,13 +9,10 @@ func Configure(p *config.Provider) {
 	p.AddResourceConfigurator("castai_service_account_key", func(r *config.Resource) {
 		r.ShortGroup = ""
 		r.Kind = "ServiceAccountKey"
-		// The token is a live CAST AI API key, but the upstream provider does
-		// not mark it sensitive, so Upjet would put it in status.atProvider
-		// where anyone who may read the resource sees it. Here it goes to the
-		// connection secret instead, as attribute.token. The cluster-scoped
-		// kind keeps it in the status as in v0.44.0: the API returns the token
-		// only when the key is created, so moving it would lose the token of
-		// every existing key.
+		// The token is a live CAST AI API key, so it goes to the connection
+		// secret as attribute.token. Upstream marks it sensitive since v9.29.0;
+		// this stays explicit so the namespaced kind never exposes it in status,
+		// whatever the cluster-scoped kind does.
 		if s, ok := r.TerraformResource.Schema["token"]; ok {
 			s.Sensitive = true
 		}

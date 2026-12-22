@@ -117,6 +117,16 @@ spec:
                     items:
                       type: string
                     type: array
+                  blockInvitations:
+                    description: |-
+                      (Boolean) When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+                      When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+                    type: boolean
+                  defaultRoleId:
+                    description: |-
+                      new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+                      ID of the default role (see the castai_role data source) assigned to new users signing up through this SSO connection. The value is validated against the organization's roles when set on create or update. Leave unset for no default role - new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+                    type: string
                   emailDomain:
                     description: |-
                       (String) Email domain of the connection
@@ -206,6 +216,11 @@ spec:
                           type: string
                       type: object
                     type: array
+                  organizationId:
+                    description: |-
+                      (String) CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+                      CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+                    type: string
                   synchronizeUserGroups:
                     description: |-
                       (Boolean) When enabled, user groups from the identity provider will be synchronized with CAST AI. A sync auth token is generated on activation and stored in sync_auth_token.
@@ -271,6 +286,16 @@ spec:
                     items:
                       type: string
                     type: array
+                  blockInvitations:
+                    description: |-
+                      (Boolean) When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+                      When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+                    type: boolean
+                  defaultRoleId:
+                    description: |-
+                      new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+                      ID of the default role (see the castai_role data source) assigned to new users signing up through this SSO connection. The value is validated against the organization's roles when set on create or update. Leave unset for no default role - new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+                    type: string
                   emailDomain:
                     description: |-
                       (String) Email domain of the connection
@@ -364,6 +389,11 @@ spec:
                       - clientSecretSecretRef
                       type: object
                     type: array
+                  organizationId:
+                    description: |-
+                      (String) CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+                      CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+                    type: string
                   synchronizeUserGroups:
                     description: |-
                       (Boolean) When enabled, user groups from the identity provider will be synchronized with CAST AI. A sync auth token is generated on activation and stored in sync_auth_token.
@@ -495,11 +525,47 @@ spec:
                     items:
                       type: string
                     type: array
+                  blockInvitations:
+                    description: |-
+                      (Boolean) When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+                      When true, invitations sent by castai_organization_members are refused by the API. Managed only when explicitly set in configuration: a set value is enforced, an unset value mirrors the organization setting without producing a diff, and deleting the connection only resets the setting to false when the attribute is set.
+                    type: boolean
+                  defaultRoleId:
+                    description: |-
+                      new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+                      ID of the default role (see the castai_role data source) assigned to new users signing up through this SSO connection. The value is validated against the organization's roles when set on create or update. Leave unset for no default role - new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.
+                    type: string
                   emailDomain:
                     description: |-
                       (String) Email domain of the connection
                       Email domain of the connection
                     type: string
+                  emailDomainValidation:
+                    description: |-
+                      tokens endpoint) and it is persisted in state; already issued records are never rotated by the provider. For each pending domain, publish txt_record_name/txt_record_value as a DNS TXT record; CAST AI re-checks DNS automatically until the claim is verified. (see below for nested schema)
+                      Verification state of the connection's claimed email domains. The verification record is returned by the API exactly once when it is issued: pending claims without a record get one issued automatically (via the regenerate-tokens endpoint) and it is persisted in state; already issued records are never rotated by the provider. For each pending domain, publish txt_record_name/txt_record_value as a DNS TXT record; CAST AI re-checks DNS automatically until the claim is verified.
+                    items:
+                      properties:
+                        domain:
+                          description: (String)
+                          type: string
+                        lastCheckOutcome:
+                          description: (String)
+                          type: string
+                        status:
+                          description: (String)
+                          type: string
+                        txtRecordName:
+                          description: (String)
+                          type: string
+                        txtRecordValue:
+                          description: (String)
+                          type: string
+                        verified:
+                          description: (Boolean)
+                          type: boolean
+                      type: object
+                    type: array
                   id:
                     description: (String) The ID of this resource.
                     type: string
@@ -549,6 +615,11 @@ spec:
                           type: string
                       type: object
                     type: array
+                  organizationId:
+                    description: |-
+                      (String) CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+                      CAST AI organization ID that owns this SSO connection. The organization settings endpoint is used to manage block_invitations.
+                    type: string
                   synchronizeUserGroups:
                     description: |-
                       (Boolean) When enabled, user groups from the identity provider will be synchronized with CAST AI. A sync auth token is generated on activation and stored in sync_auth_token.

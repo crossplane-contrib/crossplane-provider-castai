@@ -422,6 +422,11 @@ spec:
                             standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
                             Type of boot disk attached to the node. (See [disk types](https://cloud.google.com/compute/docs/disks#pdspecs)). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
                           type: string
+                        enablePrivateNodes:
+                          description: |-
+                            created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+                            Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP). Set to false to always give CAST-created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+                          type: boolean
                         loadbalancers:
                           description: |-
                             (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
@@ -531,6 +536,11 @@ spec:
                                 type: string
                             type: object
                           type: array
+                        secureBoot:
+                          description: |-
+                            (Boolean) Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See Secure Boot)
+                            Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))
+                          type: boolean
                         useEphemeralStorageLocalSsd:
                           description: |-
                             (Boolean) Use ephemeral storage local SSD. Defaults to false
@@ -977,6 +987,11 @@ spec:
                             standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
                             Type of boot disk attached to the node. (See [disk types](https://cloud.google.com/compute/docs/disks#pdspecs)). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
                           type: string
+                        enablePrivateNodes:
+                          description: |-
+                            created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+                            Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP). Set to false to always give CAST-created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+                          type: boolean
                         loadbalancers:
                           description: |-
                             (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
@@ -1086,6 +1101,11 @@ spec:
                                 type: string
                             type: object
                           type: array
+                        secureBoot:
+                          description: |-
+                            (Boolean) Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See Secure Boot)
+                            Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))
+                          type: boolean
                         useEphemeralStorageLocalSsd:
                           description: |-
                             (Boolean) Use ephemeral storage local SSD. Defaults to false
@@ -1509,6 +1529,11 @@ spec:
                             standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
                             Type of boot disk attached to the node. (See [disk types](https://cloud.google.com/compute/docs/disks#pdspecs)). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced
                           type: string
+                        enablePrivateNodes:
+                          description: |-
+                            created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+                            Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP). Set to false to always give CAST-created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
+                          type: boolean
                         loadbalancers:
                           description: |-
                             (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
@@ -1618,6 +1643,11 @@ spec:
                                 type: string
                             type: object
                           type: array
+                        secureBoot:
+                          description: |-
+                            (Boolean) Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See Secure Boot)
+                            Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))
+                          type: boolean
                         useEphemeralStorageLocalSsd:
                           description: |-
                             (Boolean) Use ephemeral storage local SSD. Defaults to false

@@ -119,6 +119,7 @@ func (tr *ScalingPolicy) LateInitialize(attrs []byte) (bool, error) {
 	}
 	opts := []resource.GenericLateInitializerOption{resource.WithZeroValueJSONOmitEmptyFilter(resource.CNameWildcard)}
 	opts = append(opts, resource.WithNameFilter("AnomalyDetection.InfiniteMemoryScaling"))
+	opts = append(opts, resource.WithNameFilter("Scope"))
 
 	li := resource.NewGenericLateInitializer(opts...)
 	return li.LateInitialize(&tr.Spec.ForProvider, params)

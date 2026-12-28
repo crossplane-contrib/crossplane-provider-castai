@@ -1,3 +1,5 @@
+# Deprecated upstream. For new clusters, use AutoScalerPolicies and Evictor.
+# Do not run it alongside them for the same cluster.
 apiVersion: castai.upbound.io/v1alpha1
 kind: AutoScaler
 metadata:
@@ -47,6 +49,6 @@ spec:
           }
     clusterIdSelector:
       matchLabels:
-        cast-ai-cluster: "sample-cluster"
+        cast-ai-cluster: sample
   providerConfigRef:
     name: default

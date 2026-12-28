@@ -3,7 +3,7 @@
 `crossplane-provider-castai` is a [Crossplane](https://crossplane.io/) provider that
 is built using [Upjet](https://github.com/crossplane/upjet) code
 generation tools and exposes XRM-conformant managed resources for the
-CastAI API.
+Cast AI API.
 
 ## Getting Started
 
@@ -32,7 +32,7 @@ EOF
 
 ### Configure credentials
 
-The provider authenticates with a CAST AI API key. Store it in a secret in the
+The provider authenticates with a Cast AI API key. Store it in a secret in the
 namespace Crossplane runs in (`crossplane-system` by default):
 ```yaml
 apiVersion: v1
@@ -44,7 +44,7 @@ type: Opaque
 stringData:
   credentials: |
     {
-      "api_token": "<your CAST AI API key>"
+      "api_token": "<your Cast AI API key>"
     }
 ```
 
@@ -117,7 +117,7 @@ Run code-generation pipeline:
 make generate
 ```
 
-The [CAST AI Terraform provider](https://github.com/castai/terraform-provider-castai)
+The [Cast AI Terraform provider](https://github.com/castai/terraform-provider-castai)
 is a Go dependency of this provider (see `go.mod`). It is compiled into the
 provider binary and Upjet calls its resource functions in process, so the
 provider image contains no Terraform CLI and no Terraform provider plugin. The
@@ -150,7 +150,7 @@ make build
 ### Updating to a New Terraform Provider Version
 
 To regenerate the Crossplane provider against a new version of the
-[Terraform CAST AI provider](https://github.com/castai/terraform-provider-castai):
+[Terraform Cast AI provider](https://github.com/castai/terraform-provider-castai):
 
 1. **Update the version in the `Makefile`**:
 

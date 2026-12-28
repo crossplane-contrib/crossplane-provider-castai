@@ -9,7 +9,7 @@ body:
         Thank you for helping to improve this provider!
 
         - If you are not on the latest release, please upgrade first. The bug may already be fixed.
-        - For security problems, do not open an issue. Follow [SECURITY.md](https://github.com/crossplane-contrib/crossplane-provider-castai/blob/main/SECURITY.md) instead.
+        - For security problems, read [SECURITY.md](https://github.com/crossplane-contrib/crossplane-provider-castai/blob/main/SECURITY.md) first. Do not put the details in this form.
 
   - type: checkboxes
     id: existing_issue

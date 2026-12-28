@@ -1,6 +1,6 @@
 ---
 name: New Resource Request
-about: Ask for a CAST AI Terraform resource that this provider does not support yet
+about: Ask for a Cast AI Terraform resource that this provider does not support yet
 labels: new-resource
 title: "Request for `INSERT RESOURCE NAME` resource"
 ---
@@ -16,7 +16,7 @@ add a 👍 to that issue instead.
 Terraform resource name (for example `castai_enterprise_child_organization`):
 
 <!--
-The resource must exist in the CAST AI Terraform provider:
+The resource must exist in the Cast AI Terraform provider:
 https://registry.terraform.io/providers/castai/castai/latest/docs
 -->
 

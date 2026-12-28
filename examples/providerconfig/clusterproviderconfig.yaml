@@ -10,5 +10,5 @@ spec:
     source: Secret
     secretRef:
       name: castai-creds
-      namespace: upbound-system
+      namespace: crossplane-system
       key: credentials

@@ -19,4 +19,4 @@ spec:
     eks:
       - securityGroups:
           - sg-0655d02d13f40b8c6
-        instanceProfileArn: arn:aws:iam::123456789101:role/cast-eks-sample-instance-profile
+        instanceProfileArn: arn:aws:iam::123456789101:instance-profile/cast-eks-sample-instance-profile

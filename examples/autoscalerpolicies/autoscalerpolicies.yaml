@@ -8,7 +8,7 @@ spec:
   forProvider:
     clusterIdSelector:
       matchLabels:
-        cast-ai-cluster: "sample-cluster"
+        cast-ai-cluster: sample
     enabled: true
     scopedMode: false
     clusterLimits:

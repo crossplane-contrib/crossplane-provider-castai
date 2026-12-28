@@ -11,8 +11,8 @@ spec:
     cloud: AWS
     region: us-east-1
     type: RESERVED_INSTANCE
-    startTime: "2026-01-01T00:00:00Z"
-    endTime: "2027-01-01T00:00:00Z"
+    startTime: "2027-01-01T00:00:00Z"
+    endTime: "2028-01-01T00:00:00Z"
     awsReservedInstancesDetails:
       id: abcdef01-2345-6789-abcd-ef0123456789
       scope: Region

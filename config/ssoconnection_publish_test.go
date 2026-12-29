@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	xpv2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/reconciler/managed"
 	xpresource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
+	xpv2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 	tjresource "github.com/crossplane/upjet/v2/pkg/resource"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -16,8 +16,8 @@ import (
 	clientfake "sigs.k8s.io/controller-runtime/pkg/client/fake"
 
 	apiscluster "github.com/crossplane-contrib/crossplane-provider-castai/apis/cluster"
-	apisnamespaced "github.com/crossplane-contrib/crossplane-provider-castai/apis/namespaced"
 	clusterv1alpha1 "github.com/crossplane-contrib/crossplane-provider-castai/apis/cluster/castai/v1alpha1"
+	apisnamespaced "github.com/crossplane-contrib/crossplane-provider-castai/apis/namespaced"
 	namespacedv1alpha1 "github.com/crossplane-contrib/crossplane-provider-castai/apis/namespaced/castai/v1alpha1"
 )
 
@@ -65,7 +65,7 @@ func TestSSOConnectionPublishedDetailsKeepStoredToken(t *testing.T) {
 		}
 	}
 
-	t.Run("Cluster", func(t *testing.T) {
+	t.Run(testCluster, func(t *testing.T) {
 		kube := clientfake.NewClientBuilder().WithScheme(scheme).WithObjects(existingSecret("ns", "conn")).Build()
 		mr := &clusterv1alpha1.SSOConnection{}
 		mr.SetUID("uid-1")
@@ -74,7 +74,7 @@ func TestSSOConnectionPublishedDetailsKeepStoredToken(t *testing.T) {
 
 		// After a restart the state (rebuilt from status.atProvider) holds an
 		// empty token, and the connection details carry no token at all.
-		details, err := tjresource.GetConnectionDetails(map[string]any{"sync_auth_token": ""}, mr, GetProvider(false).Resources["castai_sso_connection"])
+		details, err := tjresource.GetConnectionDetails(map[string]any{testSyncAuthToken: ""}, mr, GetProvider(false).Resources["castai_sso_connection"])
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -88,7 +88,7 @@ func TestSSOConnectionPublishedDetailsKeepStoredToken(t *testing.T) {
 
 		// While the state still holds a token (e.g. right after Create), it is
 		// published and replaces the stored value.
-		details, err = tjresource.GetConnectionDetails(map[string]any{"sync_auth_token": issued}, mr, GetProvider(false).Resources["castai_sso_connection"])
+		details, err = tjresource.GetConnectionDetails(map[string]any{testSyncAuthToken: issued}, mr, GetProvider(false).Resources["castai_sso_connection"])
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -106,7 +106,7 @@ func TestSSOConnectionPublishedDetailsKeepStoredToken(t *testing.T) {
 		assertToken(t, kube, "ns", "conn", "")
 	})
 
-	t.Run("Namespaced", func(t *testing.T) {
+	t.Run(testNamespaced, func(t *testing.T) {
 		kube := clientfake.NewClientBuilder().WithScheme(scheme).WithObjects(existingSecret("team-a", "conn")).Build()
 		mr := &namespacedv1alpha1.SSOConnection{}
 		mr.SetUID("uid-1")
@@ -114,7 +114,7 @@ func TestSSOConnectionPublishedDetailsKeepStoredToken(t *testing.T) {
 		mr.SetWriteConnectionSecretToReference(&xpv2.LocalSecretReference{Name: "conn"})
 		publisher := managed.NewAPILocalSecretPublisher(kube, scheme)
 
-		details, err := tjresource.GetConnectionDetails(map[string]any{"sync_auth_token": ""}, mr, GetProviderNamespaced(false).Resources["castai_sso_connection"])
+		details, err := tjresource.GetConnectionDetails(map[string]any{testSyncAuthToken: ""}, mr, GetProviderNamespaced(false).Resources["castai_sso_connection"])
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -126,7 +126,7 @@ func TestSSOConnectionPublishedDetailsKeepStoredToken(t *testing.T) {
 		}
 		assertToken(t, kube, "team-a", "conn", stored)
 
-		details, err = tjresource.GetConnectionDetails(map[string]any{"sync_auth_token": issued}, mr, GetProviderNamespaced(false).Resources["castai_sso_connection"])
+		details, err = tjresource.GetConnectionDetails(map[string]any{testSyncAuthToken: issued}, mr, GetProviderNamespaced(false).Resources["castai_sso_connection"])
 		if err != nil {
 			t.Fatal(err)
 		}

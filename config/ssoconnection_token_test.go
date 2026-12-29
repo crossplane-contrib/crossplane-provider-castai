@@ -19,13 +19,13 @@ func TestSSOConnectionEmptySyncAuthTokenIsNotPublished(t *testing.T) {
 		mr tjresource.Terraformed
 		p  *ujconfig.Provider
 	}{
-		"Cluster":    {mr: &clusterv1alpha1.SSOConnection{}, p: GetProvider(false)},
-		"Namespaced": {mr: &namespacedv1alpha1.SSOConnection{}, p: GetProviderNamespaced(false)},
+		testCluster:    {mr: &clusterv1alpha1.SSOConnection{}, p: GetProvider(false)},
+		testNamespaced: {mr: &namespacedv1alpha1.SSOConnection{}, p: GetProviderNamespaced(false)},
 	}
 	for name, s := range scopes {
 		for _, token := range []string{"", "token-1"} {
 			t.Run(name+"/token="+token, func(t *testing.T) {
-				conn, err := tjresource.GetConnectionDetails(map[string]any{"sync_auth_token": token}, s.mr, s.p.Resources["castai_sso_connection"])
+				conn, err := tjresource.GetConnectionDetails(map[string]any{testSyncAuthToken: token}, s.mr, s.p.Resources["castai_sso_connection"])
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -46,10 +46,10 @@ func TestSSOConnectionEmptySyncAuthTokenIsNotPublished(t *testing.T) {
 // zz_ssoconnection_terraformed.go matches what the fixed generator produces.
 func TestSSOConnectionSyncAuthTokenIsNotInConnectionDetailsMapping(t *testing.T) {
 	for name, mr := range map[string]tjresource.Terraformed{
-		"Cluster":    &clusterv1alpha1.SSOConnection{},
-		"Namespaced": &namespacedv1alpha1.SSOConnection{},
+		testCluster:    &clusterv1alpha1.SSOConnection{},
+		testNamespaced: &namespacedv1alpha1.SSOConnection{},
 	} {
-		if _, ok := mr.GetConnectionDetailsMapping()["sync_auth_token"]; ok {
+		if _, ok := mr.GetConnectionDetailsMapping()[testSyncAuthToken]; ok {
 			t.Errorf("%s: sync_auth_token is in the connection details mapping, want it left out", name)
 		}
 	}
@@ -64,7 +64,7 @@ func TestSSOConnectionSyncAuthTokenOnlyExistsAtRuntime(t *testing.T) {
 		"Generation": GetProvider(true),
 		"Runtime":    GetProvider(false),
 	} {
-		s, ok := p.Resources["castai_sso_connection"].TerraformResource.Schema["sync_auth_token"]
+		s, ok := p.Resources["castai_sso_connection"].TerraformResource.Schema[testSyncAuthToken]
 		switch name {
 		case "Generation":
 			if ok {

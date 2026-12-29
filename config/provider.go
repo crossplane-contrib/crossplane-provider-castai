@@ -179,6 +179,31 @@ func jsonSchemaProvider() *schema.Provider {
 	for _, v := range ps.Schemas {
 		p.ResourcesMap = conversiontfjson.GetV2ResourceMap(v.ResourceSchemas)
 	}
+	// The sync auth token of castai_sso_connection must stay out of the
+	// generated connection details mapping. Cast AI issues the token once,
+	// when synchronization is turned on, and never returns it again, so
+	// upstream Read keeps it from the previous state. Upjet rebuilds that
+	// state from status.atProvider, which cannot hold the token (it is an
+	// actual secret, so it cannot be kept in status like the TXT record), and
+	// after a provider restart Read writes an empty value. Upjet publishes
+	// connection details from that state on every observe, and the publisher
+	// applies them as a JSON merge patch, which would overwrite the token in
+	// the connection secret with an empty string. Without a mapping entry
+	// nothing is published from a stale state, and the token is published
+	// from config only while the state still holds one (see publishSyncAuthToken
+	// in the ssoconnection configuration).
+	//
+	// This schema is only used for code generation. The reconciliation schema
+	// is the provider's own Go schema and keeps the attribute, so upstream
+	// Create and Read are unaffected.
+	//
+	// Upjet's CLI-based client restores sensitive observation values from the
+	// connection secret (GetSensitiveObservation); its in-process client does
+	// not as of v2.5.1. When it does, this removal and publishSyncAuthToken
+	// can go.
+	if res, ok := p.ResourcesMap["castai_sso_connection"]; ok {
+		delete(res.Schema, "sync_auth_token")
+	}
 	return p
 }
 

@@ -10,6 +10,12 @@ import (
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 )
 
+const (
+	testCluster       = "Cluster"
+	testNamespaced    = "Namespaced"
+	testSyncAuthToken = "sync_auth_token"
+)
+
 // TestGetProvider builds every provider configuration the generator and the
 // provider binary use. NewProvider panics when a resource is routed to the
 // wrong Terraform plugin flavor, for example when the upstream provider moves
@@ -90,7 +96,7 @@ func TestHooksAreWired(t *testing.T) {
 // the compiled-in resources with their CRUD functions, not the schema-only
 // resources the generator builds from config/schema.json.
 func TestRuntimeResourcesCanBeCalled(t *testing.T) {
-	for name, p := range map[string]*ujconfig.Provider{"Cluster": GetProvider(false), "Namespaced": GetProviderNamespaced(false)} {
+	for name, p := range map[string]*ujconfig.Provider{testCluster: GetProvider(false), testNamespaced: GetProviderNamespaced(false)} {
 		t.Run(name, func(t *testing.T) {
 			for name, r := range p.Resources {
 				if IsFrameworkResource(name) {

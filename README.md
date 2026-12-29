@@ -1,25 +1,27 @@
-# Provider crossplane-provider-castai
+# crossplane-provider-castai
 
-`crossplane-provider-castai` is a [Crossplane](https://crossplane.io/) provider that
-is built using [Upjet](https://github.com/crossplane/upjet) code
-generation tools and exposes XRM-conformant managed resources for the
-Cast AI API.
+`crossplane-provider-castai` is a [Crossplane](https://crossplane.io/) provider
+built with [Upjet](https://github.com/crossplane/upjet). It exposes the Cast AI
+API as XRM-conformant managed resources using the
+[Cast AI Terraform provider](https://github.com/castai/terraform-provider-castai).
 
 ## Getting Started
 
 ### Which version to install
 
 | Provider version | Crossplane | Notes |
-|---|---|---|
+| --- | --- | --- |
 | v1.1.0 | v2 | Latest stable release. Has cluster-scoped and namespaced kinds. |
 | v0.44.0 | v1 | Last release for Crossplane v1. It gets no further releases and no security fixes. |
 
-Versions are listed on the [releases page](https://github.com/crossplane-contrib/crossplane-provider-castai/releases).
+See the [releases page](https://github.com/crossplane-contrib/crossplane-provider-castai/releases)
+for all available versions.
 
 ### Install
 
-Replace `<version>` with the version you chose above:
-```
+Replace `<version>` with the version you want to install:
+
+```console
 cat <<EOF | kubectl apply -f -
 apiVersion: pkg.crossplane.io/v1
 kind: Provider
@@ -33,7 +35,8 @@ EOF
 ### Configure credentials
 
 The provider authenticates with a Cast AI API key. Store it in a secret in the
-namespace Crossplane runs in (`crossplane-system` by default):
+namespace where Crossplane runs (`crossplane-system` by default):
+
 ```yaml
 apiVersion: v1
 kind: Secret
@@ -48,35 +51,35 @@ stringData:
     }
 ```
 
-`api_url` can be set next to `api_token`. It is optional. When it is not set,
-the provider pod's `CASTAI_API_URL` is used, and `https://api.cast.ai` if that
-is not set either.
+You can also set `api_url` next to `api_token`. If it is not set, the provider
+uses the provider pod's `CASTAI_API_URL`, falling back to `https://api.cast.ai`.
 
-Then create a provider config that points at the secret. Which kind you need
-depends on the resources you create:
+Create a provider config that points at the secret. Which kind you need depends
+on the resources you create:
 
 | You create | API group | Provider config | Example |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Cluster-scoped resources | `castai.upbound.io` | `ProviderConfig` (cluster-scoped) | [providerconfig.yaml](examples/providerconfig/providerconfig.yaml) |
 | Namespaced resources, one set of credentials | `castai.m.upbound.io` | `ClusterProviderConfig` | [clusterproviderconfig.yaml](examples/providerconfig/clusterproviderconfig.yaml) |
 | Namespaced resources, credentials per namespace | `castai.m.upbound.io` | `ProviderConfig` (namespaced) | [providerconfig-namespaced.yaml](examples/providerconfig/providerconfig-namespaced.yaml) |
 
-The cluster-scoped examples read the secret from `crossplane-system`. Change it if
-your secret is in another namespace.
+The cluster-scoped examples read the secret from `crossplane-system`. Change
+this if your secret is in another namespace.
 
 - A namespaced resource that does not set `spec.providerConfigRef` uses the
-  `ClusterProviderConfig` named `default`.
+`ClusterProviderConfig` named `default`.
 - A namespaced `ProviderConfig` accepts only the `Secret` source and always
-  reads the secret from its own namespace. The secret must contain a non-empty
-  `api_token`. If `api_url` is set, it must be an `https` URL on `api.cast.ai`
-  or `api.<region>.cast.ai`.
+reads the secret from its own namespace.
+- Namespaced credentials must contain a non-empty `api_token`.
+- If `api_url` is set for a namespaced `ProviderConfig`, it must be an `https`
+URL on `api.cast.ai` or `api.<region>.cast.ai`.
 
 ### Debug logging
 
-To run the provider with debug logging, create a `DeploymentRuntimeConfig` and
-reference it from the `Provider` via `spec.runtimeConfigRef`:
-```
-cat <<EOF | kubectl apply -f -
+To enable debug logging, create a `DeploymentRuntimeConfig` and reference it
+from the `Provider` through `spec.runtimeConfigRef`:
+
+```yaml
 apiVersion: pkg.crossplane.io/v1beta1
 kind: DeploymentRuntimeConfig
 metadata:
@@ -100,111 +103,206 @@ spec:
   package: xpkg.upbound.io/crossplane-contrib/crossplane-provider-castai:<version>
   runtimeConfigRef:
     name: debug-config
-EOF
 ```
 
-You can see the API reference [here](https://doc.crds.dev/github.com/crossplane-contrib/crossplane-provider-castai).
+Replace `<version>` with the provider version you installed.
+
+The API reference is available at
+[doc.crds.dev](https://doc.crds.dev/github.com/crossplane-contrib/crossplane-provider-castai).
 
 ## Developing
 
-Update the submodules, such as the common build scripts:
+### Set up
+
+You need Go, `make`, `git`, and `python3`.
+
+Initialize the build submodule and install the pinned version of `goimports`:
+
 ```console
 make submodules
+export GOTOOLCHAIN=go$(awk '$1 == "golang" {print $2}' .tool-versions)
+go install golang.org/x/tools/cmd/goimports@v0.36.0
+export PATH="$(go env GOPATH)/bin:$PATH"
 ```
 
-Run code-generation pipeline:
+Use the Go version in `.tool-versions`, which matches `GO_VERSION` in
+`.github/workflows/ci.yml`.
+
+Build `goimports` with that same Go version. Different Go versions can format
+comments differently, which can cause the generation check in CI to fail.
+
+### Generate the provider
+
+Run the full code-generation pipeline:
+
 ```console
 make generate
 ```
 
-The [Cast AI Terraform provider](https://github.com/castai/terraform-provider-castai)
-is a Go dependency of this provider (see `go.mod`). It is compiled into the
-provider binary and Upjet calls its resource functions in process, so the
-provider image contains no Terraform CLI and no Terraform provider plugin. The
-Terraform CLI is only downloaded by `make generate`, to dump the provider
-schema into `config/schema.json`.
+The Cast AI Terraform provider is a Go dependency of this provider. It is
+compiled into the provider binary and Upjet calls its resource functions in
+process. The provider image contains neither the Terraform CLI nor a Terraform
+provider plugin.
 
-Every resource is generated twice: as a cluster-scoped kind in the
-`castai.upbound.io` API group (`apis/cluster`, `config/cluster`) and as a
-namespaced kind in the `castai.m.upbound.io` API group (`apis/namespaced`,
-`config/namespaced`).
+The Terraform CLI is only used by `make generate` to dump the provider schema
+into `config/schema.json`.
 
-Run against a Kubernetes cluster:
+Every resource is generated twice:
+
+- As a cluster-scoped kind in the `castai.upbound.io` API group, using
+`apis/cluster` and `config/cluster`.
+- As a namespaced kind in the `castai.m.upbound.io` API group, using
+`apis/namespaced` and `config/namespaced`.
+
+Files starting with `zz_`, everything in `package/crds`, and the contents of
+`examples-generated` are generated. Do not normally edit them by hand.
+
+### Build and test
+
+```console
+go build ./...
+go test ./config/... ./internal/...
+```
+
+Before opening a pull request, also run:
+
+```console
+make lint
+```
+
+Run `make generate` a second time and check that it produces no additional
+changes. CI fails if the generated files are out of date.
+
+### Run locally
+
+Run the provider against a Kubernetes cluster:
 
 ```console
 make run
 ```
 
-Build, push, and install:
-
-```console
-make all
-```
-
-Build binary:
+Build the binary:
 
 ```console
 make build
 ```
 
-### Updating to a New Terraform Provider Version
+Build, push, and install the provider package:
 
-To regenerate the Crossplane provider against a new version of the
-[Terraform Cast AI provider](https://github.com/castai/terraform-provider-castai):
+```console
+make all
+```
 
-1. **Update the version in the `Makefile`**:
+## Updating the Cast AI Terraform provider
 
-   ```makefile
-   export TERRAFORM_PROVIDER_VERSION ?= <NEW_VERSION>        # e.g. 9.22.0
-   ```
+### 1. Update the provider version
 
-2. **Initialize submodules** (first time only):
+Update `TERRAFORM_PROVIDER_VERSION` in the `Makefile`:
 
-   ```console
-   make submodules
-   ```
+```makefile
+export TERRAFORM_PROVIDER_VERSION ?= <NEW_VERSION>
+```
 
-3. **Regenerate**:
+For example:
 
-   ```console
-   rm -rf .work/castai/castai
-   make generate
-   ```
+```makefile
+export TERRAFORM_PROVIDER_VERSION ?= 10.6.0
+```
 
-   Delete `.work/castai/castai` first, as shown. The Makefile clones the
-   upstream docs only when that directory is missing, so a clone left over
-   from another version would otherwise be reused.
+### 2. Regenerate
 
-   This pins the `github.com/castai/terraform-provider-castai` Go module to
-   the commit of the new release tag (`make go.mod.tfprovider`), runs
-   `terraform providers schema` to produce `config/schema.json`, clones the
-   upstream docs, runs `hack/transform-schema.py`, and then runs the Upjet
-   code-generation pipeline and regenerates deepcopy helpers, CRDs, and other
-   artifacts for both scopes.
+```console
+make generate
+```
 
-   The module is pinned to a commit because its module path has no `/v9`
-   suffix, so Go cannot select the release by its tag.
+The generation pipeline:
 
-4. **If the new version introduces new Terraform resources**, you also need to:
-   - Add an external name entry in `config/external_name.go`.
-   - Create a resource config package under `config/cluster/<resource>/config.go`
-     and a copy under `config/namespaced/<resource>/config.go`. Reference types
-     point at `apis/cluster/...` in the first and `apis/namespaced/...` in the
-     second.
-   - Register both `Configure` functions in `config/provider.go`.
-   - If the resource is implemented with the Terraform Plugin Framework
-     upstream (it is listed in `Resources()` in `castai/provider_framework.go`
-     rather than in `ResourcesMap` in `castai/provider.go`), add it to
-     `frameworkResources` in `config/provider.go`.
+1. Resolves the selected release tag to a commit and pins the Cast AI Terraform
+provider Go module to that commit.
+2. Uses the Terraform CLI to write the selected provider's schema to
+`config/schema.json`.
+3. Removes the old documentation checkout and clones the documentation from
+the selected provider tag.
+4. Runs `hack/transform-schema.py`.
+5. Regenerates the APIs, controllers, CRDs, examples, and other generated
+artifacts for both scopes.
 
-5. **Build and verify**:
+The Go module is pinned to a commit because the upstream module path has no
+major-version suffix. Go cannot select these releases directly by their tags.
 
-   ```console
-   go build ./...
-   go test ./config/... ./internal/...
-   ```
+The `pull-docs` target always starts with a fresh documentation checkout. You
+do not need to delete `.work/castai/castai` before running generation.
 
-## Report a Bug
+### 3. Add or remove resource configuration
 
-For filing bugs, suggesting improvements, or requesting new features, please
-open an [issue](https://github.com/crossplane-contrib/crossplane-provider-castai/issues).
+If the new version introduces Terraform resources:
+
+- Add each resource to `ExternalNameConfigs` in `config/external_name.go`.
+- Create `config/cluster/<resource>/config.go`.
+- Create the corresponding `config/namespaced/<resource>/config.go`.
+- Reference cluster API types in the cluster configuration and namespaced API
+types in the namespaced configuration.
+- Register both `Configure` functions in `config/provider.go`.
+- If the resource uses the Terraform Plugin Framework upstream, add it to
+`frameworkResources` in `config/provider.go`.
+
+Framework resources are listed in `Resources()` in
+`castai/provider_framework.go`. SDK v2 resources are listed in `ResourcesMap`
+in `castai/provider.go`.
+
+`TestEveryTerraformResourceIsConfigured` fails and names any upstream resource
+that has not been configured.
+
+If the new version removes Terraform resources:
+
+- Remove their entries from `ExternalNameConfigs`.
+- Remove their imports and `Configure` calls from `config/provider.go`.
+- Remove their configuration packages under `config/cluster` and
+`config/namespaced`.
+- Remove their old generated API, controller, and CRD files.
+- Rerun `make generate`.
+
+Upjet does not always remove every artifact belonging to a resource that has
+disappeared upstream. Check the resulting diff for stale resource references.
+
+### 4. Check compatibility
+
+Do not rely only on a successful build. Check the upstream changes for:
+
+- Fields that became required or were removed.
+- Fields that became `ForceNew`.
+- Resources that were removed.
+- Resources that moved between the Terraform Plugin SDK v2 and the Terraform
+Plugin Framework.
+- Fields the API returns but users do not set.
+
+Upjet can copy API-returned fields into `spec.forProvider`. If users do not
+control those fields, add them to `LateInitializer.IgnoredFields` in both
+resource scopes.
+
+Add or update tests for compatibility overrides and other custom behavior in
+`config/`.
+
+### 5. Verify the result
+
+```console
+go build ./...
+go test ./config/... ./internal/...
+make lint
+```
+
+Run generation again and confirm that it is reproducible:
+
+```console
+make generate
+```
+
+Review the final diff, including deleted files, before opening a pull request.
+
+## Report a bug
+
+To report a bug, suggest an improvement, or request a feature, open an
+[issue](https://github.com/crossplane-contrib/crossplane-provider-castai/issues).
+
+For security problems, follow [SECURITY.md](SECURITY.md) instead of posting the
+details in a public issue.

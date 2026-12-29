@@ -199,6 +199,11 @@ local-deploy: build controlplane.up local.xpkg.deploy.provider.$(PROJECT_NAME)
 	@$(KUBECTL) -n upbound-system wait --for=condition=Available deployment --all --timeout=5m
 	@$(OK) running locally built provider
 
+local-deploy-podman:
+	@mkdir -p "$(WORK_DIR)/bin"
+	@ln -sf "$$(command -v podman)" "$(WORK_DIR)/bin/docker"
+	@PATH="$(abspath $(WORK_DIR))/bin:$$PATH" KIND_EXPERIMENTAL_PROVIDER=podman BUILD_REGISTRY=docker.io/local $(MAKE) local-deploy
+
 e2e: local-deploy uptest
 
 .PHONY: cobertura submodules fallthrough run crds.clean

@@ -21,6 +21,13 @@ spec:
     - emptyNodesDelay: 90s
       emptyNodesEnabled: true
     scopedMode: false
+    stuckPodResizeReconciliation:
+    - backoff:
+      - factor: 2
+        initialDelay: 600s
+        maxDelay: 3600s
+      disallowNodeCreation: true
+      maxNodesPerCycle: 5
     unschedulablePods:
     - enabled: true
       partialTemplateMatchingEnabled: true

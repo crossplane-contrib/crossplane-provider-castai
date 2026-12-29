@@ -272,6 +272,19 @@ resources:
                     }
                   ],
                   "scoped_mode": false,
+                  "stuck_pod_resize_reconciliation": [
+                    {
+                      "backoff": [
+                        {
+                          "factor": 2,
+                          "initial_delay": "600s",
+                          "max_delay": "3600s"
+                        }
+                      ],
+                      "disallow_node_creation": true,
+                      "max_nodes_per_cycle": 5
+                    }
+                  ],
                   "unschedulable_pods": [
                     {
                       "enabled": true,
@@ -287,14 +300,20 @@ resources:
               references:
                 cluster_id: castai_eks_cluster.test.id
         argumentDocs:
+            backoff: (Block List) Retry timing for unsuccessful SPR reconciliation attempts. Removing this block stops managing it; the server-side value is retained. (see below for nested schema)
             cluster_id: (String) CAST AI cluster id.
             cluster_limits: (Block List) Defines minimum and maximum amount of CPU the cluster can have. cluster_limits { enabled = true, cpu { max_cores = 100, min_cores = 1 } }. (see below for nested schema)
             cpu: (Block List) (see below for nested schema)
+            disallow_node_creation: (Boolean) When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
             empty_nodes_delay: (String) How long a node must be empty before it becomes eligible for downscaling, as a duration in seconds (e.g. "300s" for 5 minutes). Matches the server default when omitted.
             empty_nodes_enabled: (Boolean) Enable downscaling of empty nodes. The server treats absence as false; matching that here keeps plan and apply result in agreement.
             enabled: (Boolean) Enable/disable all policies (global master switch).
+            factor: (Number) Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
             id: (String) The ID of this resource, equal to the cluster id.
+            initial_delay: (String) Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
             max_cores: (Number) Maximum vCPUs allowed cluster-wide. Required when the cpu block is declared.
+            max_delay: (String) Upper limit for every retry delay. Matches the server default when omitted.
+            max_nodes_per_cycle: (Number) Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
             min_cores: (Number) Minimum vCPUs allowed cluster-wide. Matches the server default when omitted.
             node_downscaler: (Block List) Node Downscaler defines policies for removing nodes based on the configured conditions. node_downscaler { empty_nodes_enabled = true, empty_nodes_delay = "300s" }. (see below for nested schema)
             partial_template_matching_enabled: (Boolean) Use partial template matching when deciding which custom node template to select.
@@ -302,65 +321,12 @@ resources:
             scoped_mode: (Boolean) Run the node autoscaler in scoped mode.
             soft_zonal_topology_spreading_enabled: (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
             spot_instances: (all nested fields) — manage via Node Templates
+            stuck_pod_resize_reconciliation: (Block List) Stuck pod resize reconciliation execution settings. stuck_pod_resize_reconciliation { disallow_node_creation = true, max_nodes_per_cycle = 5, backoff { initial_delay = "600s", max_delay = "3600s", factor = 2 } }. Removing this block stops managing the section; the server-side value is retained. (see below for nested schema)
             unschedulable_pods: (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)
             unschedulable_pods.custom_instances_enabled: — manage via Node Templates
             unschedulable_pods.headroom: / headroom_spot — manage via Node Templates
             unschedulable_pods.node_constraints: — manage via Node Templates
             version: (String) Policy version for optimistic locking.
-        importStatements: []
-    castai_cache_configuration Resource - CAST AI:
-        subCategory: ""
-        description: Manage CAST AI DBO Cache Configuration. Cache configurations define caching behavior for specific databases within a cache group.
-        name: castai_cache_configuration Resource - CAST AI
-        title: castai_cache_configuration Resource - CAST AI
-        argumentDocs:
-            cache_group_id: (String) ID of the cache group this configuration belongs to.
-            create: (String)
-            database_name: (String) Logical database name to cache.
-            delete: (String)
-            id: (String) The ID of this resource.
-            mode: '(String) Caching mode for this database. Valid values: Auto, DontCache, Manual.'
-            read: (String)
-            timeouts: (Block, Optional) (see below for nested schema)
-            update: (String)
-        importStatements: []
-    castai_cache_group Resource - CAST AI:
-        subCategory: ""
-        description: Manage CAST AI DBO Cache Group. Cache groups enable query caching for database workloads.
-        name: castai_cache_group Resource - CAST AI
-        title: castai_cache_group Resource - CAST AI
-        argumentDocs:
-            create: (String)
-            delete: (String)
-            direct_mode: (Boolean) Enable direct mode for the cache group.
-            endpoints: (Block List) Connection endpoints for the cache group. At least one endpoint is required when specified. (see below for nested schema)
-            hostname: (String) Database instance hostname.
-            id: (String) The ID of this resource.
-            name: (String) Display name for the cache group.
-            port: (Number) Database instance port.
-            protocol_type: '(String) Database protocol type. Valid values: MySQL or PostgreSQL'
-            read: (String)
-            timeouts: (Block, Optional) (see below for nested schema)
-            update: (String)
-        importStatements: []
-    castai_cache_rule Resource - CAST AI:
-        subCategory: ""
-        description: Manage CAST AI DBO Cache Rule (TTL Configuration). Cache rules define caching behavior and TTL settings for specific queries or tables within a cache configuration.
-        name: castai_cache_rule Resource - CAST AI
-        title: castai_cache_rule Resource - CAST AI
-        argumentDocs:
-            cache_configuration_id: (String) ID of the cache configuration this rule belongs to.
-            cache_group_id: (String) ID of the cache group this rule belongs to.
-            create: (String)
-            delete: (String)
-            id: (String) The ID of this resource.
-            manual_ttl: (Number) TTL in seconds. Required when mode is Manual.
-            mode: '(String) TTL mode for queries matching this rule. Valid values: Auto, DontCache, Manual.'
-            read: (String)
-            table: (String) Database table name to apply this rule to. Either table or template_hash must be specified.
-            template_hash: (String) Hash of the query template. Either table or template_hash must be specified.
-            timeouts: (Block, Optional) (see below for nested schema)
-            update: (String)
         importStatements: []
     castai_commitment:
         subCategory: ""
@@ -1627,10 +1593,14 @@ resources:
             application_security_groups: (List of String) Application security groups to be used for provisioned nodes
             arn: (String) AWS target group ARN for CAST provisioned nodes
             cache: '(String, Deprecated) Deprecated: this field has no effect. Ephemeral OS disks always use ReadOnly cache strategy'
+            cast: '(Block List, Max: 1) Local disk setup performed by CAST AI. The customer must not modify these disks in the init script. (see below for nested schema)'
             cluster_id: (String) CAST AI cluster id
             container_runtime: '(String) Optional container runtime to be used by kubelet. Applicable for EKS only.  Supported values include: dockerd, containerd'
             create: (String)
+            customer: '(Block List, Max: 1) Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler. (see below for nested schema)'
             delete: (String)
+            description: (String) Human-readable description of the customer's local storage setup.
+            device_role: (String) How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
             disk_cpu_ratio: (Number) Disk to CPU ratio. Sets the number of GiBs to be added for every CPU on the node. Defaults to 0
             disk_image: '(String) Image the disk is initialized from: a GKE image reference, projects/PROJECT/global/images/NAME or the same-project shorthand global/images/NAME.'
             disk_type: '(String) Type of boot disk attached to the node. (See disk types). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced'
@@ -1643,6 +1613,7 @@ resources:
             enable_encryption_at_host: (Boolean) Whether to enable encryption at host for provisioned nodes. See https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption#encryption-at-host---end-to-end-encryption-for-your-vm-data
             enable_private_nodes: (Boolean) Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP). Set to false to always give CAST-created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.
             ephemeral_os_disk: '(Block List, Max: 1) Ephemeral OS disk configuration for CAST provisioned nodes (see below for nested schema)'
+            ephemeral_storage_percent: (Number) Percentage (0-100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
             gke: '(Block List, Max: 1) (see below for nested schema)'
             id: (String) The ID of this resource.
             idle_timeout_in_minutes: (Number) Idle timeout in minutes for public IP
@@ -1657,10 +1628,13 @@ resources:
             kops: '(Block List, Max: 1) (see below for nested schema)'
             kubelet_config: (String) Optional kubelet configuration properties in JSON format. Provide only properties that you want to override. Applicable for EKS only. Available values
             loadbalancers: (Block List) Load balancer configuration for CAST provisioned nodes (see below for nested schema)
+            local_storage: '(Block List, Max: 1) Configuration for local (instance-store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured. (see below for nested schema)'
             max_pods_per_node: (Number) Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 30
             max_pods_per_node_formula: '(String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .'
+            min_cpu_platform: (String) Minimum CPU platform for the node, as named by GCP, e.g. Intel Ice Lake or AMD Milan. The provider does not validate the value, because GCP adds platforms over time.
             min_disk_size: (Number) Minimal disk size in GiB. Defaults to 100, min 30, max 65536
             mode: '(String) Mode of the secondary boot disk. MODE_UNSPECIFIED (default) - arbitrary data disk: the kubelet exposes it via SECONDARY_BOOT_DATA_DISK. CONTAINER_IMAGE_CACHE - container image cache: the kubelet exposes it via SECONDARY_BOOT_DISKS and the cluster must have image streaming enabled.'
+            mount_path: (String) Absolute parent directory for per-disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
             name: (String) Name of the node configuration. It must be unique within the cluster. In case of cluster is reonboarded to Terraform, when previously it was onboarded with CAST AI UI, and the name corresponds to previously created node configuration this resource will override existing configuration instead of creating new.
             nested_virtualisation: '(String) Controls EC2 nested virtualisation on provisioned nodes. Allowed values: enabled, disabled. When omitted, the field is not sent to the API and the API default (nested virtualisation off) applies.'
             network_security_group: (String) Network security group to be used for provisioned nodes, if not provided default security group from castpool will be used
@@ -1671,6 +1645,7 @@ resources:
             os_disk_type: '(String) Type of managed os disk attached to the node. (See disk types). One of: standard, standard-ssd, premium-ssd (ultra and premium-ssd-v2 are not supported for os disk)'
             placement: '(String) Placement of the ephemeral OS disk. One of: cacheDisk, resourceDisk, nvmeDisk'
             pod_subnet_id: (String) ID of pod subnet to be used for provisioned nodes.
+            pooling_mode: (String) How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
             port: (Number) Port for AWS target group for CAST provisioned nodes
             provisioned_iops: '(Number) Provisioned IOPS for the node''s boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 3000-160000. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.'
             provisioned_throughput: '(Number) Provisioned throughput in MiB/s for the node''s boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.'
@@ -1678,6 +1653,7 @@ resources:
             public_ip_prefix: (String) Public IP prefix to be used for provisioned nodes
             range_name: (String) Name of the secondary IP range
             read: (String)
+            reserved_gib: (Number) Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
             secondary_boot_disks: (Block List) Secondary boot disks to be attached to provisioned nodes. Can be used to preload container images or arbitrary data on new nodes. (see below for nested schema)
             secondary_ip_range: '(Block List, Max: 1) Secondary IP range configuration for pods in GKE nodes (see below for nested schema)'
             secure_boot: (Boolean) Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See Secure Boot)
@@ -1692,6 +1668,7 @@ resources:
             unmanaged_instance_groups: (Block List) Unmanaged instance groups configuration for CAST provisioned nodes (see below for nested schema)
             update: (String)
             use_ephemeral_storage_local_ssd: (Boolean) Use ephemeral storage local SSD. Defaults to false
+            volume_attach_limit_override: '(Number) Overrides the default per-node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.'
             volume_iops: (Number) AWS EBS volume IOPS to be used for CAST provisioned nodes
             volume_kms_key_arn: (String) AWS KMS key ARN for encrypting EBS volume attached to the node
             volume_throughput: (Number) AWS EBS volume throughput in MiB/s to be used for CAST provisioned nodes
@@ -2587,6 +2564,7 @@ resources:
                         }
                       ],
                       "evict_gracefully": true,
+                      "evict_on_live_migration_failure": true,
                       "execution_conditions": [
                         {
                           "achieved_savings_percentage": 10,
@@ -2624,6 +2602,7 @@ resources:
             drain_failure_config: '(Block List, Max: 1) Configures behavior when a node fails to drain during rebalancing. Relevant only when evict_gracefully is true. (see below for nested schema)'
             enabled: (Boolean) Enables or disables the execution conditions.
             evict_gracefully: (Boolean) Defines whether the nodes that failed to get drained until a predefined timeout, will be kept with a rebalancing.cast.ai/status=drain-failed annotation instead of forcefully drained. Replaces the deprecated keep_drain_timeout_nodes.
+            evict_on_live_migration_failure: (Boolean) When a required live migration that was attempted fails, the node is drained and its pods evicted instead of keeping the node.
             execution_conditions: '(Block List, Max: 1) (see below for nested schema)'
             id: (String) The ID of this resource.
             ignore_local_persistent_volumes: (Boolean) Rebalance workloads that use local-path Persistent Volumes. THIS WILL RESULT IN DATA LOSS.

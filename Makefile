@@ -7,11 +7,11 @@ PROJECT_REPO ?= github.com/crossplane-contrib/$(PROJECT_NAME)
 # The CAST AI Terraform provider is compiled into the provider binary, see
 # go.mod.tfprovider below. The Terraform CLI is used only by `make generate`,
 # to dump the provider schema. The image ships neither of them as a binary.
-export TERRAFORM_VERSION ?= 1.5.7
+export TERRAFORM_VERSION ?= 1.17.3
 
 export TERRAFORM_PROVIDER_SOURCE ?= castai/castai
 export TERRAFORM_PROVIDER_REPO ?= https://github.com/castai/terraform-provider-castai
-export TERRAFORM_PROVIDER_VERSION ?= 9.30.0
+export TERRAFORM_PROVIDER_VERSION ?= 10.6.0
 export TERRAFORM_PROVIDER_GO_MODULE ?= github.com/castai/terraform-provider-castai
 export TERRAFORM_DOCS_PATH ?= docs/resources
 
@@ -124,13 +124,12 @@ $(TERRAFORM_PROVIDER_SCHEMA): $(TERRAFORM)
 	@$(OK) generating provider schema for $(TERRAFORM_PROVIDER_SOURCE) $(TERRAFORM_PROVIDER_VERSION)
 
 pull-docs:
-	@if [ ! -d "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" ]; then \
-  		mkdir -p "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" && \
-		git clone -c advice.detachedHead=false --depth 1 --filter=blob:none --branch "v$(TERRAFORM_PROVIDER_VERSION)" --sparse "$(TERRAFORM_PROVIDER_REPO)" "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)"; \
-	fi
+	@rm -rf "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)"
+	@mkdir -p "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)"
+	@git clone -c advice.detachedHead=false --depth 1 --filter=blob:none --branch "v$(TERRAFORM_PROVIDER_VERSION)" --sparse "$(TERRAFORM_PROVIDER_REPO)" "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)"
 	@git -C "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" sparse-checkout set "$(TERRAFORM_DOCS_PATH)"
 
-# The CAST AI Terraform provider's module path has no /v9 suffix, so Go cannot
+# The CAST AI Terraform provider's module path has no major-version suffix, so Go cannot
 # select a release by its tag and go.mod pins the commit the tag points to.
 # This keeps that pin in step with TERRAFORM_PROVIDER_VERSION, so bumping the
 # variable and running `make generate` is all a provider bump takes.

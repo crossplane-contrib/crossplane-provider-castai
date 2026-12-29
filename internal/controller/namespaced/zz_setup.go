@@ -16,9 +16,6 @@ import (
 	allocationgroup "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/allocationgroup"
 	autoscaler "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/autoscaler"
 	autoscalerpolicies "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/autoscalerpolicies"
-	cacheconfiguration "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/cacheconfiguration"
-	cachegroup "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/cachegroup"
-	cacherule "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/cacherule"
 	commitmententry "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/commitmententry"
 	commitments "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/commitments"
 	edgeconfiguration "github.com/crossplane-contrib/crossplane-provider-castai/internal/controller/namespaced/castai/edgeconfiguration"
@@ -68,9 +65,6 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		allocationgroup.Setup,
 		autoscaler.Setup,
 		autoscalerpolicies.Setup,
-		cacheconfiguration.Setup,
-		cachegroup.Setup,
-		cacherule.Setup,
 		commitmententry.Setup,
 		commitments.Setup,
 		edgeconfiguration.Setup,
@@ -126,9 +120,6 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		allocationgroup.SetupGated,
 		autoscaler.SetupGated,
 		autoscalerpolicies.SetupGated,
-		cacheconfiguration.SetupGated,
-		cachegroup.SetupGated,
-		cacherule.SetupGated,
 		commitmententry.SetupGated,
 		commitments.SetupGated,
 		edgeconfiguration.SetupGated,
@@ -183,9 +174,6 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		allocationgroup.SetupWebhookWithManager,
 		autoscaler.SetupWebhookWithManager,
 		autoscalerpolicies.SetupWebhookWithManager,
-		cacheconfiguration.SetupWebhookWithManager,
-		cachegroup.SetupWebhookWithManager,
-		cacherule.SetupWebhookWithManager,
 		commitmententry.SetupWebhookWithManager,
 		commitments.SetupWebhookWithManager,
 		edgeconfiguration.SetupWebhookWithManager,

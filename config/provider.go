@@ -22,9 +22,6 @@ import (
 	allocationgroupCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/allocationgroup"
 	autoscalerCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/autoscaler"
 	autoscalerpoliciesCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/autoscalerpolicies"
-	cacheconfigurationCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/cacheconfiguration"
-	cachegroupCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/cachegroup"
-	cacheruleCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/cacherule"
 	commitmentCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/commitment"
 	commitmentsCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/commitments"
 	edgeconfigurationCluster "github.com/crossplane-contrib/crossplane-provider-castai/config/cluster/edgeconfiguration"
@@ -67,9 +64,6 @@ import (
 	allocationgroupNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/allocationgroup"
 	autoscalerNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/autoscaler"
 	autoscalerpoliciesNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/autoscalerpolicies"
-	cacheconfigurationNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/cacheconfiguration"
-	cachegroupNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/cachegroup"
-	cacheruleNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/cacherule"
 	commitmentNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/commitment"
 	commitmentsNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/commitments"
 	edgeconfigurationNamespaced "github.com/crossplane-contrib/crossplane-provider-castai/config/namespaced/edgeconfiguration"
@@ -251,9 +245,6 @@ func GetProvider(generation bool) *ujconfig.Provider {
 		allocationgroupCluster.Configure,
 		autoscalerCluster.Configure,
 		autoscalerpoliciesCluster.Configure,
-		cacheconfigurationCluster.Configure,
-		cachegroupCluster.Configure,
-		cacheruleCluster.Configure,
 		commitmentCluster.Configure,
 		commitmentsCluster.Configure,
 		edgeconfigurationCluster.Configure,
@@ -316,9 +307,6 @@ func GetProviderNamespaced(generation bool) *ujconfig.Provider {
 		allocationgroupNamespaced.Configure,
 		autoscalerNamespaced.Configure,
 		autoscalerpoliciesNamespaced.Configure,
-		cacheconfigurationNamespaced.Configure,
-		cachegroupNamespaced.Configure,
-		cacheruleNamespaced.Configure,
 		commitmentNamespaced.Configure,
 		commitmentsNamespaced.Configure,
 		edgeconfigurationNamespaced.Configure,

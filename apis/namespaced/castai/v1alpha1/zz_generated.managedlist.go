@@ -70,33 +70,6 @@ func (l *AutoScalerPoliciesList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this CacheConfigurationList.
-func (l *CacheConfigurationList) GetItems() []resource.Managed {
-	items := make([]resource.Managed, len(l.Items))
-	for i := range l.Items {
-		items[i] = &l.Items[i]
-	}
-	return items
-}
-
-// GetItems of this CacheGroupList.
-func (l *CacheGroupList) GetItems() []resource.Managed {
-	items := make([]resource.Managed, len(l.Items))
-	for i := range l.Items {
-		items[i] = &l.Items[i]
-	}
-	return items
-}
-
-// GetItems of this CacheRuleList.
-func (l *CacheRuleList) GetItems() []resource.Managed {
-	items := make([]resource.Managed, len(l.Items))
-	for i := range l.Items {
-		items[i] = &l.Items[i]
-	}
-	return items
-}
-
 // GetItems of this CommitmentEntryList.
 func (l *CommitmentEntryList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))

@@ -175,6 +175,10 @@ type LaunchConfigurationInitParameters struct {
 	// Defines whether the nodes that failed to get drained until a predefined timeout, will be kept with a rebalancing.cast.ai/status=drain-failed annotation instead of forcefully drained. Replaces the deprecated keep_drain_timeout_nodes.
 	EvictGracefully *bool `json:"evictGracefully,omitempty" tf:"evict_gracefully,omitempty"`
 
+	// (Boolean) When a required live migration that was attempted fails, the node is drained and its pods evicted instead of keeping the node.
+	// When a required live migration that was attempted fails, the node is drained and its pods evicted instead of keeping the node.
+	EvictOnLiveMigrationFailure *bool `json:"evictOnLiveMigrationFailure,omitempty" tf:"evict_on_live_migration_failure,omitempty"`
+
 	// (Block List, Max: 1) (see below for nested schema)
 	ExecutionConditions []ExecutionConditionsInitParameters `json:"executionConditions,omitempty" tf:"execution_conditions,omitempty"`
 
@@ -232,6 +236,10 @@ type LaunchConfigurationObservation struct {
 	// failed annotation instead of forcefully drained. Replaces the deprecated keep_drain_timeout_nodes.
 	// Defines whether the nodes that failed to get drained until a predefined timeout, will be kept with a rebalancing.cast.ai/status=drain-failed annotation instead of forcefully drained. Replaces the deprecated keep_drain_timeout_nodes.
 	EvictGracefully *bool `json:"evictGracefully,omitempty" tf:"evict_gracefully,omitempty"`
+
+	// (Boolean) When a required live migration that was attempted fails, the node is drained and its pods evicted instead of keeping the node.
+	// When a required live migration that was attempted fails, the node is drained and its pods evicted instead of keeping the node.
+	EvictOnLiveMigrationFailure *bool `json:"evictOnLiveMigrationFailure,omitempty" tf:"evict_on_live_migration_failure,omitempty"`
 
 	// (Block List, Max: 1) (see below for nested schema)
 	ExecutionConditions []ExecutionConditionsObservation `json:"executionConditions,omitempty" tf:"execution_conditions,omitempty"`
@@ -294,6 +302,11 @@ type LaunchConfigurationParameters struct {
 	// Defines whether the nodes that failed to get drained until a predefined timeout, will be kept with a rebalancing.cast.ai/status=drain-failed annotation instead of forcefully drained. Replaces the deprecated keep_drain_timeout_nodes.
 	// +kubebuilder:validation:Optional
 	EvictGracefully *bool `json:"evictGracefully,omitempty" tf:"evict_gracefully,omitempty"`
+
+	// (Boolean) When a required live migration that was attempted fails, the node is drained and its pods evicted instead of keeping the node.
+	// When a required live migration that was attempted fails, the node is drained and its pods evicted instead of keeping the node.
+	// +kubebuilder:validation:Optional
+	EvictOnLiveMigrationFailure *bool `json:"evictOnLiveMigrationFailure,omitempty" tf:"evict_on_live_migration_failure,omitempty"`
 
 	// (Block List, Max: 1) (see below for nested schema)
 	// +kubebuilder:validation:Optional

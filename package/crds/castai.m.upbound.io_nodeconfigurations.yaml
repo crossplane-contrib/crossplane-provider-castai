@@ -346,6 +346,60 @@ spec:
                             (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
                             AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
                           type: string
+                        localStorage:
+                          description: |-
+                            store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured. (see below for nested schema)
+                            Configuration for local (instance-store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured.
+                          items:
+                            properties:
+                              cast:
+                                description: |-
+                                  (Block List, Max: 1) Local disk setup performed by CAST AI. The customer must not modify these disks in the init script. (see below for nested schema)
+                                  Local disk setup performed by CAST AI. The customer must not modify these disks in the init script.
+                                items:
+                                  properties:
+                                    deviceRole:
+                                      description: |-
+                                        (String) How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+                                        How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+                                      type: string
+                                    mountPath:
+                                      description: |-
+                                        disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+                                        Absolute parent directory for per-disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+                                      type: string
+                                    poolingMode:
+                                      description: |-
+                                        (String) How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+                                        How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+                                      type: string
+                                  type: object
+                                type: array
+                              customer:
+                                description: |-
+                                  (Block List, Max: 1) Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler. (see below for nested schema)
+                                  Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler.
+                                items:
+                                  properties:
+                                    description:
+                                      description: |-
+                                        readable description of the customer's local storage setup.
+                                        Human-readable description of the customer's local storage setup.
+                                      type: string
+                                    ephemeralStoragePercent:
+                                      description: |-
+                                        100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+                                        Percentage (0-100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+                                      type: number
+                                    reservedGib:
+                                      description: |-
+                                        (Number) Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+                                        Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
                         maxPodsPerNodeFormula:
                           description: |-
                             (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
@@ -483,6 +537,11 @@ spec:
                             If you want the smallest value between 5 times the CPUs, 5 times the RAM, or a cap of 110, your formula would be math.least(110, 5 \* NUM_CPU, 5 \* NUM_RAM_GB).
                             For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), and 110, then picks the smallest value: 40 pods.
                           type: string
+                        minCpuPlatform:
+                          description: |-
+                            (String) Minimum CPU platform for the node, as named by GCP, e.g. Intel Ice Lake or AMD Milan. The provider does not validate the value, because GCP adds platforms over time.
+                            Minimum CPU platform for the node, as named by GCP, e.g. `Intel Ice Lake` or `AMD Milan`. The provider does not validate the value, because GCP adds platforms over time.
+                          type: string
                         networkTags:
                           description: |-
                             (List of String) Network tags to be added on a VM. (See network tags)
@@ -546,6 +605,11 @@ spec:
                             (Boolean) Use ephemeral storage local SSD. Defaults to false
                             Use ephemeral storage local SSD. Defaults to false
                           type: boolean
+                        volumeAttachLimitOverride:
+                          description: |-
+                            node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+                            Overrides the default per-node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+                          type: number
                         zones:
                           description: |-
                             (List of String, Deprecated) List of preferred availability zones to choose from when provisioning new nodes.
@@ -911,6 +975,60 @@ spec:
                             (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
                             AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
                           type: string
+                        localStorage:
+                          description: |-
+                            store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured. (see below for nested schema)
+                            Configuration for local (instance-store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured.
+                          items:
+                            properties:
+                              cast:
+                                description: |-
+                                  (Block List, Max: 1) Local disk setup performed by CAST AI. The customer must not modify these disks in the init script. (see below for nested schema)
+                                  Local disk setup performed by CAST AI. The customer must not modify these disks in the init script.
+                                items:
+                                  properties:
+                                    deviceRole:
+                                      description: |-
+                                        (String) How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+                                        How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+                                      type: string
+                                    mountPath:
+                                      description: |-
+                                        disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+                                        Absolute parent directory for per-disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+                                      type: string
+                                    poolingMode:
+                                      description: |-
+                                        (String) How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+                                        How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+                                      type: string
+                                  type: object
+                                type: array
+                              customer:
+                                description: |-
+                                  (Block List, Max: 1) Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler. (see below for nested schema)
+                                  Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler.
+                                items:
+                                  properties:
+                                    description:
+                                      description: |-
+                                        readable description of the customer's local storage setup.
+                                        Human-readable description of the customer's local storage setup.
+                                      type: string
+                                    ephemeralStoragePercent:
+                                      description: |-
+                                        100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+                                        Percentage (0-100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+                                      type: number
+                                    reservedGib:
+                                      description: |-
+                                        (Number) Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+                                        Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
                         maxPodsPerNodeFormula:
                           description: |-
                             (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
@@ -1048,6 +1166,11 @@ spec:
                             If you want the smallest value between 5 times the CPUs, 5 times the RAM, or a cap of 110, your formula would be math.least(110, 5 \* NUM_CPU, 5 \* NUM_RAM_GB).
                             For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), and 110, then picks the smallest value: 40 pods.
                           type: string
+                        minCpuPlatform:
+                          description: |-
+                            (String) Minimum CPU platform for the node, as named by GCP, e.g. Intel Ice Lake or AMD Milan. The provider does not validate the value, because GCP adds platforms over time.
+                            Minimum CPU platform for the node, as named by GCP, e.g. `Intel Ice Lake` or `AMD Milan`. The provider does not validate the value, because GCP adds platforms over time.
+                          type: string
                         networkTags:
                           description: |-
                             (List of String) Network tags to be added on a VM. (See network tags)
@@ -1111,6 +1234,11 @@ spec:
                             (Boolean) Use ephemeral storage local SSD. Defaults to false
                             Use ephemeral storage local SSD. Defaults to false
                           type: boolean
+                        volumeAttachLimitOverride:
+                          description: |-
+                            node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+                            Overrides the default per-node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+                          type: number
                         zones:
                           description: |-
                             (List of String, Deprecated) List of preferred availability zones to choose from when provisioning new nodes.
@@ -1453,6 +1581,60 @@ spec:
                             (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
                             AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
                           type: string
+                        localStorage:
+                          description: |-
+                            store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured. (see below for nested schema)
+                            Configuration for local (instance-store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured.
+                          items:
+                            properties:
+                              cast:
+                                description: |-
+                                  (Block List, Max: 1) Local disk setup performed by CAST AI. The customer must not modify these disks in the init script. (see below for nested schema)
+                                  Local disk setup performed by CAST AI. The customer must not modify these disks in the init script.
+                                items:
+                                  properties:
+                                    deviceRole:
+                                      description: |-
+                                        (String) How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+                                        How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+                                      type: string
+                                    mountPath:
+                                      description: |-
+                                        disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+                                        Absolute parent directory for per-disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+                                      type: string
+                                    poolingMode:
+                                      description: |-
+                                        (String) How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+                                        How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+                                      type: string
+                                  type: object
+                                type: array
+                              customer:
+                                description: |-
+                                  (Block List, Max: 1) Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler. (see below for nested schema)
+                                  Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler.
+                                items:
+                                  properties:
+                                    description:
+                                      description: |-
+                                        readable description of the customer's local storage setup.
+                                        Human-readable description of the customer's local storage setup.
+                                      type: string
+                                    ephemeralStoragePercent:
+                                      description: |-
+                                        100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+                                        Percentage (0-100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+                                      type: number
+                                    reservedGib:
+                                      description: |-
+                                        (Number) Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+                                        Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+                                      type: number
+                                  type: object
+                                type: array
+                            type: object
+                          type: array
                         maxPodsPerNodeFormula:
                           description: |-
                             (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
@@ -1590,6 +1772,11 @@ spec:
                             If you want the smallest value between 5 times the CPUs, 5 times the RAM, or a cap of 110, your formula would be math.least(110, 5 \* NUM_CPU, 5 \* NUM_RAM_GB).
                             For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), and 110, then picks the smallest value: 40 pods.
                           type: string
+                        minCpuPlatform:
+                          description: |-
+                            (String) Minimum CPU platform for the node, as named by GCP, e.g. Intel Ice Lake or AMD Milan. The provider does not validate the value, because GCP adds platforms over time.
+                            Minimum CPU platform for the node, as named by GCP, e.g. `Intel Ice Lake` or `AMD Milan`. The provider does not validate the value, because GCP adds platforms over time.
+                          type: string
                         networkTags:
                           description: |-
                             (List of String) Network tags to be added on a VM. (See network tags)
@@ -1653,6 +1840,11 @@ spec:
                             (Boolean) Use ephemeral storage local SSD. Defaults to false
                             Use ephemeral storage local SSD. Defaults to false
                           type: boolean
+                        volumeAttachLimitOverride:
+                          description: |-
+                            node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+                            Overrides the default per-node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+                          type: number
                         zones:
                           description: |-
                             (List of String, Deprecated) List of preferred availability zones to choose from when provisioning new nodes.

@@ -28,15 +28,6 @@ func (tr *AutoScaler) Hub() {}
 func (tr *AutoScalerPolicies) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *CacheConfiguration) Hub() {}
-
-// Hub marks this type as a conversion hub.
-func (tr *CacheGroup) Hub() {}
-
-// Hub marks this type as a conversion hub.
-func (tr *CacheRule) Hub() {}
-
-// Hub marks this type as a conversion hub.
 func (tr *CommitmentEntry) Hub() {}
 
 // Hub marks this type as a conversion hub.

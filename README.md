@@ -3,7 +3,7 @@
 `crossplane-provider-castai` is a [Crossplane](https://crossplane.io/) provider that
 is built using [Upjet](https://github.com/crossplane/upjet) code
 generation tools and exposes XRM-conformant managed resources for the
-CastAI API.
+Cast AI API.
 
 ## Getting Started
 
@@ -11,8 +11,8 @@ CastAI API.
 
 | Provider version | Crossplane | Notes |
 |---|---|---|
-| v1.0.0-rc.1 | v2 | Release candidate for v1.0.0. Has cluster-scoped and namespaced kinds. |
-| v0.44.0 | v1 | Latest stable release, and the last one for Crossplane v1. It gets no further releases, and no security fixes once v1.0.0 is out. |
+| v1.1.0 | v2 | Latest stable release. Has cluster-scoped and namespaced kinds. |
+| v0.44.0 | v1 | Last release for Crossplane v1. It gets no further releases and no security fixes. |
 
 Versions are listed on the [releases page](https://github.com/crossplane-contrib/crossplane-provider-castai/releases).
 
@@ -32,7 +32,7 @@ EOF
 
 ### Configure credentials
 
-The provider authenticates with a CAST AI API key. Store it in a secret in the
+The provider authenticates with a Cast AI API key. Store it in a secret in the
 namespace Crossplane runs in (`crossplane-system` by default):
 ```yaml
 apiVersion: v1
@@ -44,7 +44,7 @@ type: Opaque
 stringData:
   credentials: |
     {
-      "api_token": "<your CAST AI API key>"
+      "api_token": "<your Cast AI API key>"
     }
 ```
 
@@ -61,8 +61,8 @@ depends on the resources you create:
 | Namespaced resources, one set of credentials | `castai.m.upbound.io` | `ClusterProviderConfig` | [clusterproviderconfig.yaml](examples/providerconfig/clusterproviderconfig.yaml) |
 | Namespaced resources, credentials per namespace | `castai.m.upbound.io` | `ProviderConfig` (namespaced) | [providerconfig-namespaced.yaml](examples/providerconfig/providerconfig-namespaced.yaml) |
 
-The examples use the `upbound-system` namespace. Change it to the namespace of
-your secret.
+The cluster-scoped examples read the secret from `crossplane-system`. Change it if
+your secret is in another namespace.
 
 - A namespaced resource that does not set `spec.providerConfigRef` uses the
   `ClusterProviderConfig` named `default`.
@@ -117,7 +117,7 @@ Run code-generation pipeline:
 make generate
 ```
 
-The [CAST AI Terraform provider](https://github.com/castai/terraform-provider-castai)
+The [Cast AI Terraform provider](https://github.com/castai/terraform-provider-castai)
 is a Go dependency of this provider (see `go.mod`). It is compiled into the
 provider binary and Upjet calls its resource functions in process, so the
 provider image contains no Terraform CLI and no Terraform provider plugin. The
@@ -150,7 +150,7 @@ make build
 ### Updating to a New Terraform Provider Version
 
 To regenerate the Crossplane provider against a new version of the
-[Terraform CAST AI provider](https://github.com/castai/terraform-provider-castai):
+[Terraform Cast AI provider](https://github.com/castai/terraform-provider-castai):
 
 1. **Update the version in the `Makefile`**:
 
@@ -201,6 +201,7 @@ To regenerate the Crossplane provider against a new version of the
 
    ```console
    go build ./...
+   go test ./config/... ./internal/...
    ```
 
 ## Report a Bug

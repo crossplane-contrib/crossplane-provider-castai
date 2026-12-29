@@ -1,11 +1,11 @@
 # Contributing
 
-Thanks for helping improve the CAST AI provider for Crossplane. Bug reports, fixes and new resources are all welcome.
+Thanks for helping improve the Cast AI provider for Crossplane. Bug reports, fixes and new resources are all welcome.
 
 ## Before you start
 
 - For bugs and feature requests, open an [issue](https://github.com/crossplane-contrib/crossplane-provider-castai/issues) first, so the work can be discussed.
-- For security problems, follow [SECURITY.md](SECURITY.md) instead of opening an issue.
+- For security problems, read [SECURITY.md](SECURITY.md) first. Do not put the details in an issue.
 - Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Set up
@@ -22,7 +22,7 @@ Use the Go version in `.tool-versions`, which matches `GO_VERSION` in `.github/w
 
 ## How the code is laid out
 
-- The CAST AI Terraform provider is compiled in as a Go library. Its version is `TERRAFORM_PROVIDER_VERSION` in the `Makefile`.
+- The Cast AI Terraform provider is compiled in as a Go library. Its version is `TERRAFORM_PROVIDER_VERSION` in the `Makefile`.
 - Every resource exists twice: cluster-scoped (`castai.upbound.io`) and namespaced (`castai.m.upbound.io`). Hand-written configuration lives in `config/cluster/<resource>` and `config/namespaced/<resource>`. Change both.
 - Files starting with `zz_`, and everything in `package/crds` and `examples-generated`, are generated. Do not edit them by hand. Run `make generate` instead.
 

@@ -7,7 +7,7 @@ PROJECT_REPO ?= github.com/crossplane-contrib/$(PROJECT_NAME)
 # The CAST AI Terraform provider is compiled into the provider binary, see
 # go.mod.tfprovider below. The Terraform CLI is used only by `make generate`,
 # to dump the provider schema. The image ships neither of them as a binary.
-export TERRAFORM_VERSION ?= 1.17.3
+export TERRAFORM_VERSION ?= 1.5.7
 
 export TERRAFORM_PROVIDER_SOURCE ?= castai/castai
 export TERRAFORM_PROVIDER_REPO ?= https://github.com/castai/terraform-provider-castai

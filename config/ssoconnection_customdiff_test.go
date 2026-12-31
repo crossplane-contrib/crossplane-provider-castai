@@ -13,8 +13,8 @@ func ssoResources(t *testing.T) map[string]*ujconfig.Resource {
 	t.Helper()
 	out := map[string]*ujconfig.Resource{}
 	for name, p := range map[string]*ujconfig.Provider{
-		"Cluster":    GetProvider(false),
-		"Namespaced": GetProviderNamespaced(false),
+		testCluster:    GetProvider(false),
+		testNamespaced: GetProviderNamespaced(false),
 	} {
 		r := p.Resources["castai_sso_connection"]
 		if r.TerraformCustomDiff == nil {

@@ -65,8 +65,8 @@ func TestNodeConfigurationOmittedGKEFieldsHaveNoDiff(t *testing.T) {
 		"FalseLiveTrue":    {spec: &off, live: "true", wantDiff: true},
 	}
 	for pname, p := range map[string]*ujconfig.Provider{
-		"Cluster":    GetProvider(false),
-		"Namespaced": GetProviderNamespaced(false),
+		testCluster:    GetProvider(false),
+		testNamespaced: GetProviderNamespaced(false),
 	} {
 		r := p.Resources["castai_node_configuration"]
 		for _, field := range []string{"secure_boot", "enable_private_nodes"} {

@@ -165,6 +165,102 @@ type AksParameters struct {
 	PublicIP []PublicIPParameters `json:"publicIp,omitempty" tf:"public_ip,omitempty"`
 }
 
+type CastInitParameters struct {
+
+	// (String) How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+	// How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+	DeviceRole *string `json:"deviceRole,omitempty" tf:"device_role,omitempty"`
+
+	// disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+	// Absolute parent directory for per-disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+	MountPath *string `json:"mountPath,omitempty" tf:"mount_path,omitempty"`
+
+	// (String) How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+	// How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+	PoolingMode *string `json:"poolingMode,omitempty" tf:"pooling_mode,omitempty"`
+}
+
+type CastObservation struct {
+
+	// (String) How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+	// How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+	DeviceRole *string `json:"deviceRole,omitempty" tf:"device_role,omitempty"`
+
+	// disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+	// Absolute parent directory for per-disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+	MountPath *string `json:"mountPath,omitempty" tf:"mount_path,omitempty"`
+
+	// (String) How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+	// How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+	PoolingMode *string `json:"poolingMode,omitempty" tf:"pooling_mode,omitempty"`
+}
+
+type CastParameters struct {
+
+	// (String) How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+	// How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+	// +kubebuilder:validation:Optional
+	DeviceRole *string `json:"deviceRole" tf:"device_role,omitempty"`
+
+	// disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+	// Absolute parent directory for per-disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+	// +kubebuilder:validation:Optional
+	MountPath *string `json:"mountPath,omitempty" tf:"mount_path,omitempty"`
+
+	// (String) How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+	// How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+	// +kubebuilder:validation:Optional
+	PoolingMode *string `json:"poolingMode,omitempty" tf:"pooling_mode,omitempty"`
+}
+
+type CustomerInitParameters struct {
+
+	// readable description of the customer's local storage setup.
+	// Human-readable description of the customer's local storage setup.
+	Description *string `json:"description,omitempty" tf:"description,omitempty"`
+
+	// 100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+	// Percentage (0-100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+	EphemeralStoragePercent *float64 `json:"ephemeralStoragePercent,omitempty" tf:"ephemeral_storage_percent,omitempty"`
+
+	// (Number) Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+	// Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+	ReservedGib *float64 `json:"reservedGib,omitempty" tf:"reserved_gib,omitempty"`
+}
+
+type CustomerObservation struct {
+
+	// readable description of the customer's local storage setup.
+	// Human-readable description of the customer's local storage setup.
+	Description *string `json:"description,omitempty" tf:"description,omitempty"`
+
+	// 100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+	// Percentage (0-100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+	EphemeralStoragePercent *float64 `json:"ephemeralStoragePercent,omitempty" tf:"ephemeral_storage_percent,omitempty"`
+
+	// (Number) Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+	// Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+	ReservedGib *float64 `json:"reservedGib,omitempty" tf:"reserved_gib,omitempty"`
+}
+
+type CustomerParameters struct {
+
+	// readable description of the customer's local storage setup.
+	// Human-readable description of the customer's local storage setup.
+	// +kubebuilder:validation:Optional
+	Description *string `json:"description,omitempty" tf:"description,omitempty"`
+
+	// 100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+	// Percentage (0-100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+	// +kubebuilder:validation:Optional
+	EphemeralStoragePercent *float64 `json:"ephemeralStoragePercent,omitempty" tf:"ephemeral_storage_percent,omitempty"`
+
+	// (Number) Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+	// Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+	// +kubebuilder:validation:Optional
+	ReservedGib *float64 `json:"reservedGib,omitempty" tf:"reserved_gib,omitempty"`
+}
+
 type EksInitParameters struct {
 
 	// (String) IP address to use for DNS queries within the cluster
@@ -198,6 +294,10 @@ type EksInitParameters struct {
 	// (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
 	// AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
 	KeyPairID *string `json:"keyPairId,omitempty" tf:"key_pair_id,omitempty"`
+
+	// store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured. (see below for nested schema)
+	// Configuration for local (instance-store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured.
+	LocalStorage []LocalStorageInitParameters `json:"localStorage,omitempty" tf:"local_storage,omitempty"`
 
 	// (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
 	// Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
@@ -273,6 +373,10 @@ type EksObservation struct {
 	// (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
 	// AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
 	KeyPairID *string `json:"keyPairId,omitempty" tf:"key_pair_id,omitempty"`
+
+	// store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured. (see below for nested schema)
+	// Configuration for local (instance-store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured.
+	LocalStorage []LocalStorageObservation `json:"localStorage,omitempty" tf:"local_storage,omitempty"`
 
 	// (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
 	// Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
@@ -356,6 +460,11 @@ type EksParameters struct {
 	// AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
 	// +kubebuilder:validation:Optional
 	KeyPairID *string `json:"keyPairId,omitempty" tf:"key_pair_id,omitempty"`
+
+	// store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured. (see below for nested schema)
+	// Configuration for local (instance-store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured.
+	// +kubebuilder:validation:Optional
+	LocalStorage []LocalStorageParameters `json:"localStorage,omitempty" tf:"local_storage,omitempty"`
 
 	// (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
 	// Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
@@ -472,6 +581,10 @@ type GkeInitParameters struct {
 	// For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), and 110, then picks the smallest value: 40 pods.
 	MaxPodsPerNodeFormula *string `json:"maxPodsPerNodeFormula,omitempty" tf:"max_pods_per_node_formula,omitempty"`
 
+	// (String) Minimum CPU platform for the node, as named by GCP, e.g. Intel Ice Lake or AMD Milan. The provider does not validate the value, because GCP adds platforms over time.
+	// Minimum CPU platform for the node, as named by GCP, e.g. `Intel Ice Lake` or `AMD Milan`. The provider does not validate the value, because GCP adds platforms over time.
+	MinCPUPlatform *string `json:"minCpuPlatform,omitempty" tf:"min_cpu_platform,omitempty"`
+
 	// (List of String) Network tags to be added on a VM. (See network tags)
 	// Network tags to be added on a VM. (See [network tags](https://cloud.google.com/vpc/docs/add-remove-network-tags))
 	NetworkTags []*string `json:"networkTags,omitempty" tf:"network_tags,omitempty"`
@@ -503,6 +616,10 @@ type GkeInitParameters struct {
 	// (Boolean) Use ephemeral storage local SSD. Defaults to false
 	// Use ephemeral storage local SSD. Defaults to false
 	UseEphemeralStorageLocalSsd *bool `json:"useEphemeralStorageLocalSsd,omitempty" tf:"use_ephemeral_storage_local_ssd,omitempty"`
+
+	// node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+	// Overrides the default per-node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+	VolumeAttachLimitOverride *float64 `json:"volumeAttachLimitOverride,omitempty" tf:"volume_attach_limit_override,omitempty"`
 
 	// (List of String, Deprecated) List of preferred availability zones to choose from when provisioning new nodes.
 	// List of preferred availability zones to choose from when provisioning new nodes.
@@ -573,6 +690,10 @@ type GkeObservation struct {
 	// For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), and 110, then picks the smallest value: 40 pods.
 	MaxPodsPerNodeFormula *string `json:"maxPodsPerNodeFormula,omitempty" tf:"max_pods_per_node_formula,omitempty"`
 
+	// (String) Minimum CPU platform for the node, as named by GCP, e.g. Intel Ice Lake or AMD Milan. The provider does not validate the value, because GCP adds platforms over time.
+	// Minimum CPU platform for the node, as named by GCP, e.g. `Intel Ice Lake` or `AMD Milan`. The provider does not validate the value, because GCP adds platforms over time.
+	MinCPUPlatform *string `json:"minCpuPlatform,omitempty" tf:"min_cpu_platform,omitempty"`
+
 	// (List of String) Network tags to be added on a VM. (See network tags)
 	// Network tags to be added on a VM. (See [network tags](https://cloud.google.com/vpc/docs/add-remove-network-tags))
 	NetworkTags []*string `json:"networkTags,omitempty" tf:"network_tags,omitempty"`
@@ -604,6 +725,10 @@ type GkeObservation struct {
 	// (Boolean) Use ephemeral storage local SSD. Defaults to false
 	// Use ephemeral storage local SSD. Defaults to false
 	UseEphemeralStorageLocalSsd *bool `json:"useEphemeralStorageLocalSsd,omitempty" tf:"use_ephemeral_storage_local_ssd,omitempty"`
+
+	// node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+	// Overrides the default per-node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+	VolumeAttachLimitOverride *float64 `json:"volumeAttachLimitOverride,omitempty" tf:"volume_attach_limit_override,omitempty"`
 
 	// (List of String, Deprecated) List of preferred availability zones to choose from when provisioning new nodes.
 	// List of preferred availability zones to choose from when provisioning new nodes.
@@ -644,6 +769,11 @@ type GkeParameters struct {
 	// +kubebuilder:validation:Optional
 	MaxPodsPerNodeFormula *string `json:"maxPodsPerNodeFormula,omitempty" tf:"max_pods_per_node_formula,omitempty"`
 
+	// (String) Minimum CPU platform for the node, as named by GCP, e.g. Intel Ice Lake or AMD Milan. The provider does not validate the value, because GCP adds platforms over time.
+	// Minimum CPU platform for the node, as named by GCP, e.g. `Intel Ice Lake` or `AMD Milan`. The provider does not validate the value, because GCP adds platforms over time.
+	// +kubebuilder:validation:Optional
+	MinCPUPlatform *string `json:"minCpuPlatform,omitempty" tf:"min_cpu_platform,omitempty"`
+
 	// (List of String) Network tags to be added on a VM. (See network tags)
 	// Network tags to be added on a VM. (See [network tags](https://cloud.google.com/vpc/docs/add-remove-network-tags))
 	// +kubebuilder:validation:Optional
@@ -683,6 +813,11 @@ type GkeParameters struct {
 	// Use ephemeral storage local SSD. Defaults to false
 	// +kubebuilder:validation:Optional
 	UseEphemeralStorageLocalSsd *bool `json:"useEphemeralStorageLocalSsd,omitempty" tf:"use_ephemeral_storage_local_ssd,omitempty"`
+
+	// node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+	// Overrides the default per-node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.
+	// +kubebuilder:validation:Optional
+	VolumeAttachLimitOverride *float64 `json:"volumeAttachLimitOverride,omitempty" tf:"volume_attach_limit_override,omitempty"`
 
 	// (List of String, Deprecated) List of preferred availability zones to choose from when provisioning new nodes.
 	// List of preferred availability zones to choose from when provisioning new nodes.
@@ -793,6 +928,41 @@ type LoadbalancersParameters struct {
 	// NIC based backend pools configuration for CAST provisioned nodes.
 	// +kubebuilder:validation:Optional
 	NicBasedBackendPools []NicBasedBackendPoolsParameters `json:"nicBasedBackendPools,omitempty" tf:"nic_based_backend_pools,omitempty"`
+}
+
+type LocalStorageInitParameters struct {
+
+	// (Block List, Max: 1) Local disk setup performed by CAST AI. The customer must not modify these disks in the init script. (see below for nested schema)
+	// Local disk setup performed by CAST AI. The customer must not modify these disks in the init script.
+	Cast []CastInitParameters `json:"cast,omitempty" tf:"cast,omitempty"`
+
+	// (Block List, Max: 1) Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler. (see below for nested schema)
+	// Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler.
+	Customer []CustomerInitParameters `json:"customer,omitempty" tf:"customer,omitempty"`
+}
+
+type LocalStorageObservation struct {
+
+	// (Block List, Max: 1) Local disk setup performed by CAST AI. The customer must not modify these disks in the init script. (see below for nested schema)
+	// Local disk setup performed by CAST AI. The customer must not modify these disks in the init script.
+	Cast []CastObservation `json:"cast,omitempty" tf:"cast,omitempty"`
+
+	// (Block List, Max: 1) Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler. (see below for nested schema)
+	// Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler.
+	Customer []CustomerObservation `json:"customer,omitempty" tf:"customer,omitempty"`
+}
+
+type LocalStorageParameters struct {
+
+	// (Block List, Max: 1) Local disk setup performed by CAST AI. The customer must not modify these disks in the init script. (see below for nested schema)
+	// Local disk setup performed by CAST AI. The customer must not modify these disks in the init script.
+	// +kubebuilder:validation:Optional
+	Cast []CastParameters `json:"cast,omitempty" tf:"cast,omitempty"`
+
+	// (Block List, Max: 1) Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler. (see below for nested schema)
+	// Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler.
+	// +kubebuilder:validation:Optional
+	Customer []CustomerParameters `json:"customer,omitempty" tf:"customer,omitempty"`
 }
 
 type NicBasedBackendPoolsInitParameters struct {

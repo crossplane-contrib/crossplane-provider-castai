@@ -306,8 +306,8 @@ spec:
                           type: string
                         burstableInstances:
                           description: |-
-                            (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-                            Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+                            (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+                            Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
                           type: string
                         computeOptimized:
                           description: |-
@@ -351,8 +351,8 @@ spec:
                           type: array
                         customerSpecific:
                           description: |-
-                            (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-                            Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+                            (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+                            Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
                           type: string
                         dedicatedNodeAffinity:
                           description: |-
@@ -466,8 +466,8 @@ spec:
                                 type: array
                               fractionalGpus:
                                 description: |-
-                                  (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-                                  Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+                                  (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+                                  Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
                                 type: string
                               includeNames:
                                 description: |-
@@ -1049,8 +1049,8 @@ spec:
                           type: string
                         burstableInstances:
                           description: |-
-                            (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-                            Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+                            (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+                            Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
                           type: string
                         computeOptimized:
                           description: |-
@@ -1094,8 +1094,8 @@ spec:
                           type: array
                         customerSpecific:
                           description: |-
-                            (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-                            Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+                            (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+                            Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
                           type: string
                         dedicatedNodeAffinity:
                           description: |-
@@ -1209,8 +1209,8 @@ spec:
                                 type: array
                               fractionalGpus:
                                 description: |-
-                                  (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-                                  Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+                                  (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+                                  Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
                                 type: string
                               includeNames:
                                 description: |-
@@ -1683,8 +1683,8 @@ spec:
                           type: string
                         burstableInstances:
                           description: |-
-                            (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-                            Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+                            (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+                            Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
                           type: string
                         computeOptimized:
                           description: |-
@@ -1728,8 +1728,8 @@ spec:
                           type: array
                         customerSpecific:
                           description: |-
-                            (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-                            Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+                            (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+                            Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
                           type: string
                         dedicatedNodeAffinity:
                           description: |-
@@ -1843,8 +1843,8 @@ spec:
                                 type: array
                               fractionalGpus:
                                 description: |-
-                                  (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-                                  Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+                                  (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+                                  Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
                                 type: string
                               includeNames:
                                 description: |-

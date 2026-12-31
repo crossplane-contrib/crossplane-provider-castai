@@ -1230,6 +1230,61 @@
                   "description_kind": "plain"
                 }
               },
+              "stuck_pod_resize_reconciliation": {
+                "nesting_mode": "list",
+                "block": {
+                  "attributes": {
+                    "disallow_node_creation": {
+                      "type": "bool",
+                      "description": "When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    },
+                    "max_nodes_per_cycle": {
+                      "type": "number",
+                      "description": "Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.",
+                      "description_kind": "plain",
+                      "optional": true,
+                      "computed": true
+                    }
+                  },
+                  "block_types": {
+                    "backoff": {
+                      "nesting_mode": "list",
+                      "block": {
+                        "attributes": {
+                          "factor": {
+                            "type": "number",
+                            "description": "Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.",
+                            "description_kind": "plain",
+                            "optional": true,
+                            "computed": true
+                          },
+                          "initial_delay": {
+                            "type": "string",
+                            "description": "Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.",
+                            "description_kind": "plain",
+                            "optional": true,
+                            "computed": true
+                          },
+                          "max_delay": {
+                            "type": "string",
+                            "description": "Upper limit for every retry delay. Matches the server default when omitted.",
+                            "description_kind": "plain",
+                            "optional": true,
+                            "computed": true
+                          }
+                        },
+                        "description": "Retry timing for unsuccessful SPR reconciliation attempts. Removing this block stops managing it; the server-side value is retained.",
+                        "description_kind": "plain"
+                      }
+                    }
+                  },
+                  "description": "Stuck pod resize reconciliation execution settings. stuck_pod_resize_reconciliation { disallow_node_creation = true, max_nodes_per_cycle = 5, backoff { initial_delay = \"600s\", max_delay = \"3600s\", factor = 2 } }. Removing this block stops managing the section; the server-side value is retained.",
+                  "description_kind": "plain"
+                }
+              },
               "unschedulable_pods": {
                 "nesting_mode": "list",
                 "block": {
@@ -1273,240 +1328,6 @@
               }
             },
             "description": "CAST AI autoscaler policies V2 resource to manage cluster autoscaling policies.",
-            "description_kind": "plain"
-          }
-        },
-        "castai_cache_configuration": {
-          "version": 0,
-          "block": {
-            "attributes": {
-              "cache_group_id": {
-                "type": "string",
-                "description": "ID of the cache group this configuration belongs to.",
-                "description_kind": "plain",
-                "required": true
-              },
-              "database_name": {
-                "type": "string",
-                "description": "Logical database name to cache.",
-                "description_kind": "plain",
-                "required": true
-              },
-              "id": {
-                "type": "string",
-                "description_kind": "plain",
-                "optional": true,
-                "computed": true
-              },
-              "mode": {
-                "type": "string",
-                "description": "Caching mode for this database. Valid values: Auto, DontCache, Manual.",
-                "description_kind": "plain",
-                "required": true
-              }
-            },
-            "block_types": {
-              "timeouts": {
-                "nesting_mode": "single",
-                "block": {
-                  "attributes": {
-                    "create": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    },
-                    "delete": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    },
-                    "read": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    },
-                    "update": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    }
-                  },
-                  "description_kind": "plain"
-                }
-              }
-            },
-            "description": "Manage CAST AI DBO Cache Configuration. Cache configurations define caching behavior for specific databases within a cache group.",
-            "description_kind": "plain"
-          }
-        },
-        "castai_cache_group": {
-          "version": 0,
-          "block": {
-            "attributes": {
-              "direct_mode": {
-                "type": "bool",
-                "description": "Enable direct mode for the cache group.",
-                "description_kind": "plain",
-                "optional": true
-              },
-              "id": {
-                "type": "string",
-                "description_kind": "plain",
-                "optional": true,
-                "computed": true
-              },
-              "name": {
-                "type": "string",
-                "description": "Display name for the cache group.",
-                "description_kind": "plain",
-                "required": true
-              },
-              "protocol_type": {
-                "type": "string",
-                "description": "Database protocol type. Valid values: MySQL or PostgreSQL",
-                "description_kind": "plain",
-                "required": true
-              }
-            },
-            "block_types": {
-              "endpoints": {
-                "nesting_mode": "list",
-                "block": {
-                  "attributes": {
-                    "hostname": {
-                      "type": "string",
-                      "description": "Database instance hostname.",
-                      "description_kind": "plain",
-                      "required": true
-                    },
-                    "name": {
-                      "type": "string",
-                      "description": "Name for the endpoint.",
-                      "description_kind": "plain",
-                      "required": true
-                    },
-                    "port": {
-                      "type": "number",
-                      "description": "Database instance port.",
-                      "description_kind": "plain",
-                      "required": true
-                    }
-                  },
-                  "description": "Connection endpoints for the cache group. At least one endpoint is required when specified.",
-                  "description_kind": "plain"
-                }
-              },
-              "timeouts": {
-                "nesting_mode": "single",
-                "block": {
-                  "attributes": {
-                    "create": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    },
-                    "delete": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    },
-                    "read": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    },
-                    "update": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    }
-                  },
-                  "description_kind": "plain"
-                }
-              }
-            },
-            "description": "Manage CAST AI DBO Cache Group. Cache groups enable query caching for database workloads.",
-            "description_kind": "plain"
-          }
-        },
-        "castai_cache_rule": {
-          "version": 0,
-          "block": {
-            "attributes": {
-              "cache_configuration_id": {
-                "type": "string",
-                "description": "ID of the cache configuration this rule belongs to.",
-                "description_kind": "plain",
-                "required": true
-              },
-              "cache_group_id": {
-                "type": "string",
-                "description": "ID of the cache group this rule belongs to.",
-                "description_kind": "plain",
-                "required": true
-              },
-              "id": {
-                "type": "string",
-                "description_kind": "plain",
-                "optional": true,
-                "computed": true
-              },
-              "manual_ttl": {
-                "type": "number",
-                "description": "TTL in seconds. Required when mode is Manual.",
-                "description_kind": "plain",
-                "optional": true
-              },
-              "mode": {
-                "type": "string",
-                "description": "TTL mode for queries matching this rule. Valid values: Auto, DontCache, Manual.",
-                "description_kind": "plain",
-                "required": true
-              },
-              "table": {
-                "type": "string",
-                "description": "Database table name to apply this rule to. Either table or template_hash must be specified.",
-                "description_kind": "plain",
-                "optional": true
-              },
-              "template_hash": {
-                "type": "string",
-                "description": "Hash of the query template. Either table or template_hash must be specified.",
-                "description_kind": "plain",
-                "optional": true
-              }
-            },
-            "block_types": {
-              "timeouts": {
-                "nesting_mode": "single",
-                "block": {
-                  "attributes": {
-                    "create": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    },
-                    "delete": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    },
-                    "read": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    },
-                    "update": {
-                      "type": "string",
-                      "description_kind": "plain",
-                      "optional": true
-                    }
-                  },
-                  "description_kind": "plain"
-                }
-              }
-            },
-            "description": "Manage CAST AI DBO Cache Rule (TTL Configuration). Cache rules define caching behavior and TTL settings for specific queries or tables within a cache configuration.",
             "description_kind": "plain"
           }
         },
@@ -5308,6 +5129,72 @@
                     }
                   },
                   "block_types": {
+                    "local_storage": {
+                      "nesting_mode": "list",
+                      "block": {
+                        "block_types": {
+                          "cast": {
+                            "nesting_mode": "list",
+                            "block": {
+                              "attributes": {
+                                "device_role": {
+                                  "type": "string",
+                                  "description": "How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.",
+                                  "description_kind": "plain",
+                                  "required": true
+                                },
+                                "mount_path": {
+                                  "type": "string",
+                                  "description": "Absolute parent directory for per-disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.",
+                                  "description_kind": "plain",
+                                  "optional": true
+                                },
+                                "pooling_mode": {
+                                  "type": "string",
+                                  "description": "How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.",
+                                  "description_kind": "plain",
+                                  "optional": true
+                                }
+                              },
+                              "description": "Local disk setup performed by CAST AI. The customer must not modify these disks in the init script.",
+                              "description_kind": "plain"
+                            },
+                            "max_items": 1
+                          },
+                          "customer": {
+                            "nesting_mode": "list",
+                            "block": {
+                              "attributes": {
+                                "description": {
+                                  "type": "string",
+                                  "description": "Human-readable description of the customer's local storage setup.",
+                                  "description_kind": "plain",
+                                  "optional": true
+                                },
+                                "ephemeral_storage_percent": {
+                                  "type": "number",
+                                  "description": "Percentage (0-100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.",
+                                  "description_kind": "plain",
+                                  "optional": true
+                                },
+                                "reserved_gib": {
+                                  "type": "number",
+                                  "description": "Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.",
+                                  "description_kind": "plain",
+                                  "optional": true
+                                }
+                              },
+                              "description": "Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler.",
+                              "description_kind": "plain"
+                            },
+                            "max_items": 1
+                          }
+                        },
+                        "description": "Configuration for local (instance-store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured.",
+                        "description_kind": "plain"
+                      },
+                      "max_items": 1
+                    },
                     "target_group": {
                       "nesting_mode": "list",
                       "block": {
@@ -5362,6 +5249,12 @@
                       "description_kind": "plain",
                       "optional": true
                     },
+                    "min_cpu_platform": {
+                      "type": "string",
+                      "description": "Minimum CPU platform for the node, as named by GCP, e.g. `Intel Ice Lake` or `AMD Milan`. The provider does not validate the value, because GCP adds platforms over time.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
                     "network_tags": {
                       "type": [
                         "list",
@@ -5398,6 +5291,12 @@
                     "use_ephemeral_storage_local_ssd": {
                       "type": "bool",
                       "description": "Use ephemeral storage local SSD. Defaults to false",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
+                    "volume_attach_limit_override": {
+                      "type": "number",
+                      "description": "Overrides the default per-node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.",
                       "description_kind": "plain",
                       "optional": true
                     },
@@ -7507,6 +7406,12 @@
                       "optional": true,
                       "computed": true
                     },
+                    "evict_on_live_migration_failure": {
+                      "type": "bool",
+                      "description": "When a required live migration that was attempted fails, the node is drained and its pods evicted instead of keeping the node.",
+                      "description_kind": "plain",
+                      "optional": true
+                    },
                     "keep_drain_timeout_nodes": {
                       "type": "bool",
                       "description": "Defines whether the nodes that failed to get drained until a predefined timeout, will be kept with a rebalancing.cast.ai/status=drain-failed annotation instead of forcefully drained.",
@@ -9481,56 +9386,6 @@
         }
       },
       "data_source_schemas": {
-        "castai_cache_group": {
-          "version": 0,
-          "block": {
-            "attributes": {
-              "direct_mode": {
-                "type": "bool",
-                "description": "Direct mode for the cache group.",
-                "description_kind": "plain",
-                "computed": true
-              },
-              "endpoints": {
-                "type": [
-                  "list",
-                  [
-                    "object",
-                    {
-                      "connection_string": "string",
-                      "hostname": "string",
-                      "name": "string",
-                      "port": "number"
-                    }
-                  ]
-                ],
-                "description": "Connection endpoints for the cache group.",
-                "description_kind": "plain",
-                "computed": true
-              },
-              "id": {
-                "type": "string",
-                "description": "The unique identifier of the cache group.",
-                "description_kind": "plain",
-                "required": true
-              },
-              "name": {
-                "type": "string",
-                "description": "Display name for the cache group.",
-                "description_kind": "plain",
-                "computed": true
-              },
-              "protocol_type": {
-                "type": "string",
-                "description": "Database protocol type. Values: MySQL or PostgreSQL.",
-                "description_kind": "plain",
-                "computed": true
-              }
-            },
-            "description": "Retrieve CAST AI DBO Cache Group by ID.",
-            "description_kind": "plain"
-          }
-        },
         "castai_edge_configuration": {
           "version": 0,
           "block": {
@@ -10431,6 +10286,7 @@
                         ]
                       ],
                       "evict_gracefully": "bool",
+                      "evict_on_live_migration_failure": "bool",
                       "execution_conditions": [
                         "list",
                         [

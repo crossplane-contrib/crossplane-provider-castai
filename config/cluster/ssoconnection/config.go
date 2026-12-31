@@ -41,6 +41,7 @@ func Configure(p *config.Provider) {
 		}
 		rejectBlockInvitationsWithoutOrganizationID(r)
 		keepTXTRecordInStatus(r)
+		r.Sensitive.AdditionalConnectionDetailsFn = publishSyncAuthToken
 	})
 }
 
@@ -100,4 +101,22 @@ func keepTXTRecordInStatus(r *config.Resource) {
 			fs.Sensitive = false
 		}
 	}
+}
+
+// publishSyncAuthToken adds the sync auth token to the connection details only
+// while the Terraform state still holds one. Cast AI issues the token once,
+// when synchronization is turned on, and never returns it again, so after a
+// provider restart the state (which Upjet rebuilds from status.atProvider) has
+// an empty token. Publishing that empty value would overwrite the token in
+// the connection secret: the publisher applies connection details as a JSON
+// merge patch, so an absent key keeps the stored value. The token is therefore
+// not part of the generated connection details mapping (its attribute is
+// dropped from the code-generation schema in config/provider.go) and is
+// published from here only when it is present.
+func publishSyncAuthToken(attr map[string]any) (map[string][]byte, error) {
+	token, ok := attr["sync_auth_token"].(string)
+	if !ok || token == "" {
+		return nil, nil
+	}
+	return map[string][]byte{"attribute.sync_auth_token": []byte(token)}, nil
 }

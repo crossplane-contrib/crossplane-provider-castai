@@ -127,8 +127,8 @@ type ConstraintsInitParameters struct {
 	// Bare metal constraint, will only pick bare metal nodes if set to true. Will only pick non-bare metal nodes if false. Defaults to unspecified. Allowed values: true, false, unspecified.
 	BareMetal *string `json:"bareMetal,omitempty" tf:"bare_metal,omitempty"`
 
-	// (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-	// Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+	// (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+	// Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
 	BurstableInstances *string `json:"burstableInstances,omitempty" tf:"burstable_instances,omitempty"`
 
 	// (List of String) List of acceptable CPU manufacturers. Allowed values: AMD, AMPERE, APPLE, AWS, INTEL.
@@ -146,8 +146,8 @@ type ConstraintsInitParameters struct {
 	// (Block List) (see below for nested schema)
 	CustomPriority []CustomPriorityInitParameters `json:"customPriority,omitempty" tf:"custom_priority,omitempty"`
 
-	// (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-	// Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+	// (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+	// Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
 	CustomerSpecific *string `json:"customerSpecific,omitempty" tf:"customer_specific,omitempty"`
 
 	// creates preference for instances to be created on sole tenancy or dedicated nodes. This
@@ -276,8 +276,8 @@ type ConstraintsObservation struct {
 	// Bare metal constraint, will only pick bare metal nodes if set to true. Will only pick non-bare metal nodes if false. Defaults to unspecified. Allowed values: true, false, unspecified.
 	BareMetal *string `json:"bareMetal,omitempty" tf:"bare_metal,omitempty"`
 
-	// (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-	// Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+	// (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+	// Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
 	BurstableInstances *string `json:"burstableInstances,omitempty" tf:"burstable_instances,omitempty"`
 
 	// (List of String) List of acceptable CPU manufacturers. Allowed values: AMD, AMPERE, APPLE, AWS, INTEL.
@@ -295,8 +295,8 @@ type ConstraintsObservation struct {
 	// (Block List) (see below for nested schema)
 	CustomPriority []CustomPriorityObservation `json:"customPriority,omitempty" tf:"custom_priority,omitempty"`
 
-	// (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-	// Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+	// (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+	// Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
 	CustomerSpecific *string `json:"customerSpecific,omitempty" tf:"customer_specific,omitempty"`
 
 	// creates preference for instances to be created on sole tenancy or dedicated nodes. This
@@ -430,8 +430,8 @@ type ConstraintsParameters struct {
 	// +kubebuilder:validation:Optional
 	BareMetal *string `json:"bareMetal,omitempty" tf:"bare_metal,omitempty"`
 
-	// (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-	// Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+	// (String) Will include burstable instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+	// Will include burstable instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
 	// +kubebuilder:validation:Optional
 	BurstableInstances *string `json:"burstableInstances,omitempty" tf:"burstable_instances,omitempty"`
 
@@ -454,8 +454,8 @@ type ConstraintsParameters struct {
 	// +kubebuilder:validation:Optional
 	CustomPriority []CustomPriorityParameters `json:"customPriority,omitempty" tf:"custom_priority,omitempty"`
 
-	// (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-	// Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+	// (String) Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+	// Will include customer specific (preview) instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
 	// +kubebuilder:validation:Optional
 	CustomerSpecific *string `json:"customerSpecific,omitempty" tf:"customer_specific,omitempty"`
 
@@ -869,8 +869,8 @@ type GpuInitParameters struct {
 	// Names of the GPUs to exclude.
 	ExcludeNames []*string `json:"excludeNames,omitempty" tf:"exclude_names,omitempty"`
 
-	// (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-	// Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+	// (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+	// Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
 	FractionalGpus *string `json:"fractionalGpus,omitempty" tf:"fractional_gpus,omitempty"`
 
 	// (List of String) Instance families to include when filtering (excludes all other families).
@@ -896,8 +896,8 @@ type GpuObservation struct {
 	// Names of the GPUs to exclude.
 	ExcludeNames []*string `json:"excludeNames,omitempty" tf:"exclude_names,omitempty"`
 
-	// (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-	// Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+	// (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+	// Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
 	FractionalGpus *string `json:"fractionalGpus,omitempty" tf:"fractional_gpus,omitempty"`
 
 	// (List of String) Instance families to include when filtering (excludes all other families).
@@ -924,8 +924,8 @@ type GpuParameters struct {
 	// +kubebuilder:validation:Optional
 	ExcludeNames []*string `json:"excludeNames,omitempty" tf:"exclude_names,omitempty"`
 
-	// (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or “.
-	// Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or “.
+	// (String) Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: enabled, disabled or ``.
+	// Will include fractional GPU instances when enabled otherwise they will be excluded. Supported values: `enabled`, `disabled` or ``.
 	// +kubebuilder:validation:Optional
 	FractionalGpus *string `json:"fractionalGpus,omitempty" tf:"fractional_gpus,omitempty"`
 
@@ -1153,7 +1153,7 @@ type NodeTemplateInitParameters struct {
 
 	// initiated in-place resize failed or got stuck, protects them from woop's eviction, and partially or fully drains the node to enable the resize. (see below for nested schema)
 	// Stuck Pod Resize Reconciliation (SPR) configuration for nodes created from this template. When enabled, the autoscaler discovers pods whose woop-initiated in-place resize failed or got stuck, protects them from woop's eviction, and partially or fully drains the node to enable the resize.
-	StuckPodResizeReconciliation []StuckPodResizeReconciliationInitParameters `json:"stuckPodResizeReconciliation,omitempty" tf:"stuck_pod_resize_reconciliation,omitempty"`
+	StuckPodResizeReconciliation []NodeTemplateStuckPodResizeReconciliationInitParameters `json:"stuckPodResizeReconciliation,omitempty" tf:"stuck_pod_resize_reconciliation,omitempty"`
 }
 
 type NodeTemplateObservation struct {
@@ -1235,7 +1235,7 @@ type NodeTemplateObservation struct {
 
 	// initiated in-place resize failed or got stuck, protects them from woop's eviction, and partially or fully drains the node to enable the resize. (see below for nested schema)
 	// Stuck Pod Resize Reconciliation (SPR) configuration for nodes created from this template. When enabled, the autoscaler discovers pods whose woop-initiated in-place resize failed or got stuck, protects them from woop's eviction, and partially or fully drains the node to enable the resize.
-	StuckPodResizeReconciliation []StuckPodResizeReconciliationObservation `json:"stuckPodResizeReconciliation,omitempty" tf:"stuck_pod_resize_reconciliation,omitempty"`
+	StuckPodResizeReconciliation []NodeTemplateStuckPodResizeReconciliationObservation `json:"stuckPodResizeReconciliation,omitempty" tf:"stuck_pod_resize_reconciliation,omitempty"`
 }
 
 type NodeTemplateParameters struct {
@@ -1351,7 +1351,29 @@ type NodeTemplateParameters struct {
 	// initiated in-place resize failed or got stuck, protects them from woop's eviction, and partially or fully drains the node to enable the resize. (see below for nested schema)
 	// Stuck Pod Resize Reconciliation (SPR) configuration for nodes created from this template. When enabled, the autoscaler discovers pods whose woop-initiated in-place resize failed or got stuck, protects them from woop's eviction, and partially or fully drains the node to enable the resize.
 	// +kubebuilder:validation:Optional
-	StuckPodResizeReconciliation []StuckPodResizeReconciliationParameters `json:"stuckPodResizeReconciliation,omitempty" tf:"stuck_pod_resize_reconciliation,omitempty"`
+	StuckPodResizeReconciliation []NodeTemplateStuckPodResizeReconciliationParameters `json:"stuckPodResizeReconciliation,omitempty" tf:"stuck_pod_resize_reconciliation,omitempty"`
+}
+
+type NodeTemplateStuckPodResizeReconciliationInitParameters struct {
+
+	// (Boolean) Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
+	// Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
+	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
+}
+
+type NodeTemplateStuckPodResizeReconciliationObservation struct {
+
+	// (Boolean) Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
+	// Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
+	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
+}
+
+type NodeTemplateStuckPodResizeReconciliationParameters struct {
+
+	// (Boolean) Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
+	// Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
+	// +kubebuilder:validation:Optional
+	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 }
 
 type PriceAdjustmentConfigurationInitParameters struct {
@@ -1447,28 +1469,6 @@ type SharingConfigurationParameters struct {
 	// Defines number of shared clients for specific GPU device.
 	// +kubebuilder:validation:Optional
 	SharedClientsPerGpu *float64 `json:"sharedClientsPerGpu" tf:"shared_clients_per_gpu,omitempty"`
-}
-
-type StuckPodResizeReconciliationInitParameters struct {
-
-	// (Boolean) Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
-	// Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
-	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
-}
-
-type StuckPodResizeReconciliationObservation struct {
-
-	// (Boolean) Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
-	// Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
-	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
-}
-
-type StuckPodResizeReconciliationParameters struct {
-
-	// (Boolean) Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
-	// Enable/disable Stuck Pod Resize Reconciliation. Defaults to false. Setting it to false is equivalent to omitting the block.
-	// +kubebuilder:validation:Optional
-	Enabled *bool `json:"enabled,omitempty" tf:"enabled,omitempty"`
 }
 
 // NodeTemplateSpec defines the desired state of NodeTemplate

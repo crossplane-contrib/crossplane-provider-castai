@@ -209,6 +209,47 @@ spec:
                       (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
                       Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
                     type: boolean
+                  stuckPodResizeReconciliation:
+                    description: |-
+                      side value is retained. (see below for nested schema)
+                      Stuck pod resize reconciliation execution settings. stuck_pod_resize_reconciliation { disallow_node_creation = true, max_nodes_per_cycle = 5, backoff { initial_delay = "600s", max_delay = "3600s", factor = 2 } }. Removing this block stops managing the section; the server-side value is retained.
+                    items:
+                      properties:
+                        backoff:
+                          description: |-
+                            side value is retained. (see below for nested schema)
+                            Retry timing for unsuccessful SPR reconciliation attempts. Removing this block stops managing it; the server-side value is retained.
+                          items:
+                            properties:
+                              factor:
+                                description: |-
+                                  (Number) Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+                                  Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+                                type: number
+                              initialDelay:
+                                description: |-
+                                  (String) Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+                                  Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+                                type: string
+                              maxDelay:
+                                description: |-
+                                  (String) Upper limit for every retry delay. Matches the server default when omitted.
+                                  Upper limit for every retry delay. Matches the server default when omitted.
+                                type: string
+                            type: object
+                          type: array
+                        disallowNodeCreation:
+                          description: |-
+                            (Boolean) When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+                            When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+                          type: boolean
+                        maxNodesPerCycle:
+                          description: |-
+                            (Number) Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+                            Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+                          type: number
+                      type: object
+                    type: array
                   unschedulablePods:
                     description: |-
                       (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)
@@ -403,6 +444,47 @@ spec:
                       (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
                       Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
                     type: boolean
+                  stuckPodResizeReconciliation:
+                    description: |-
+                      side value is retained. (see below for nested schema)
+                      Stuck pod resize reconciliation execution settings. stuck_pod_resize_reconciliation { disallow_node_creation = true, max_nodes_per_cycle = 5, backoff { initial_delay = "600s", max_delay = "3600s", factor = 2 } }. Removing this block stops managing the section; the server-side value is retained.
+                    items:
+                      properties:
+                        backoff:
+                          description: |-
+                            side value is retained. (see below for nested schema)
+                            Retry timing for unsuccessful SPR reconciliation attempts. Removing this block stops managing it; the server-side value is retained.
+                          items:
+                            properties:
+                              factor:
+                                description: |-
+                                  (Number) Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+                                  Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+                                type: number
+                              initialDelay:
+                                description: |-
+                                  (String) Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+                                  Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+                                type: string
+                              maxDelay:
+                                description: |-
+                                  (String) Upper limit for every retry delay. Matches the server default when omitted.
+                                  Upper limit for every retry delay. Matches the server default when omitted.
+                                type: string
+                            type: object
+                          type: array
+                        disallowNodeCreation:
+                          description: |-
+                            (Boolean) When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+                            When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+                          type: boolean
+                        maxNodesPerCycle:
+                          description: |-
+                            (Number) Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+                            Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+                          type: number
+                      type: object
+                    type: array
                   unschedulablePods:
                     description: |-
                       (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)
@@ -569,6 +651,47 @@ spec:
                       (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
                       Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
                     type: boolean
+                  stuckPodResizeReconciliation:
+                    description: |-
+                      side value is retained. (see below for nested schema)
+                      Stuck pod resize reconciliation execution settings. stuck_pod_resize_reconciliation { disallow_node_creation = true, max_nodes_per_cycle = 5, backoff { initial_delay = "600s", max_delay = "3600s", factor = 2 } }. Removing this block stops managing the section; the server-side value is retained.
+                    items:
+                      properties:
+                        backoff:
+                          description: |-
+                            side value is retained. (see below for nested schema)
+                            Retry timing for unsuccessful SPR reconciliation attempts. Removing this block stops managing it; the server-side value is retained.
+                          items:
+                            properties:
+                              factor:
+                                description: |-
+                                  (Number) Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+                                  Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+                                type: number
+                              initialDelay:
+                                description: |-
+                                  (String) Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+                                  Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+                                type: string
+                              maxDelay:
+                                description: |-
+                                  (String) Upper limit for every retry delay. Matches the server default when omitted.
+                                  Upper limit for every retry delay. Matches the server default when omitted.
+                                type: string
+                            type: object
+                          type: array
+                        disallowNodeCreation:
+                          description: |-
+                            (Boolean) When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+                            When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+                          type: boolean
+                        maxNodesPerCycle:
+                          description: |-
+                            (Number) Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+                            Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+                          type: number
+                      type: object
+                    type: array
                   unschedulablePods:
                     description: |-
                       (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)

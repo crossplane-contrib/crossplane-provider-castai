@@ -19,6 +19,7 @@ spec:
       - disableUncordon: false
         uncordonAfterSeconds: 7200
       evictGracefully: true
+      evictOnLiveMigrationFailure: true
       executionConditions:
       - achievedSavingsPercentage: 10
         enabled: true

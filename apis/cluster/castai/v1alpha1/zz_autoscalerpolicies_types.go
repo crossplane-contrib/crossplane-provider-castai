@@ -80,6 +80,10 @@ type AutoScalerPoliciesInitParameters struct {
 	// Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
 	SoftZonalTopologySpreadingEnabled *bool `json:"softZonalTopologySpreadingEnabled,omitempty" tf:"soft_zonal_topology_spreading_enabled,omitempty"`
 
+	// side value is retained. (see below for nested schema)
+	// Stuck pod resize reconciliation execution settings. stuck_pod_resize_reconciliation { disallow_node_creation = true, max_nodes_per_cycle = 5, backoff { initial_delay = "600s", max_delay = "3600s", factor = 2 } }. Removing this block stops managing the section; the server-side value is retained.
+	StuckPodResizeReconciliation []StuckPodResizeReconciliationInitParameters `json:"stuckPodResizeReconciliation,omitempty" tf:"stuck_pod_resize_reconciliation,omitempty"`
+
 	// (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)
 	// Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }.
 	UnschedulablePods []AutoScalerPoliciesUnschedulablePodsInitParameters `json:"unschedulablePods,omitempty" tf:"unschedulable_pods,omitempty"`
@@ -149,6 +153,10 @@ type AutoScalerPoliciesObservation struct {
 	// Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
 	SoftZonalTopologySpreadingEnabled *bool `json:"softZonalTopologySpreadingEnabled,omitempty" tf:"soft_zonal_topology_spreading_enabled,omitempty"`
 
+	// side value is retained. (see below for nested schema)
+	// Stuck pod resize reconciliation execution settings. stuck_pod_resize_reconciliation { disallow_node_creation = true, max_nodes_per_cycle = 5, backoff { initial_delay = "600s", max_delay = "3600s", factor = 2 } }. Removing this block stops managing the section; the server-side value is retained.
+	StuckPodResizeReconciliation []StuckPodResizeReconciliationObservation `json:"stuckPodResizeReconciliation,omitempty" tf:"stuck_pod_resize_reconciliation,omitempty"`
+
 	// (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)
 	// Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }.
 	UnschedulablePods []AutoScalerPoliciesUnschedulablePodsObservation `json:"unschedulablePods,omitempty" tf:"unschedulable_pods,omitempty"`
@@ -198,6 +206,11 @@ type AutoScalerPoliciesParameters struct {
 	// Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
 	// +kubebuilder:validation:Optional
 	SoftZonalTopologySpreadingEnabled *bool `json:"softZonalTopologySpreadingEnabled,omitempty" tf:"soft_zonal_topology_spreading_enabled,omitempty"`
+
+	// side value is retained. (see below for nested schema)
+	// Stuck pod resize reconciliation execution settings. stuck_pod_resize_reconciliation { disallow_node_creation = true, max_nodes_per_cycle = 5, backoff { initial_delay = "600s", max_delay = "3600s", factor = 2 } }. Removing this block stops managing the section; the server-side value is retained.
+	// +kubebuilder:validation:Optional
+	StuckPodResizeReconciliation []StuckPodResizeReconciliationParameters `json:"stuckPodResizeReconciliation,omitempty" tf:"stuck_pod_resize_reconciliation,omitempty"`
 
 	// (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see below for nested schema)
 	// Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }.
@@ -253,6 +266,54 @@ type AutoScalerPoliciesUnschedulablePodsParameters struct {
 	PodPinner []UnschedulablePodsPodPinnerParameters `json:"podPinner,omitempty" tf:"pod_pinner,omitempty"`
 }
 
+type BackoffInitParameters struct {
+
+	// (Number) Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+	// Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+	Factor *float64 `json:"factor,omitempty" tf:"factor,omitempty"`
+
+	// (String) Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+	// Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+	InitialDelay *string `json:"initialDelay,omitempty" tf:"initial_delay,omitempty"`
+
+	// (String) Upper limit for every retry delay. Matches the server default when omitted.
+	// Upper limit for every retry delay. Matches the server default when omitted.
+	MaxDelay *string `json:"maxDelay,omitempty" tf:"max_delay,omitempty"`
+}
+
+type BackoffObservation struct {
+
+	// (Number) Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+	// Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+	Factor *float64 `json:"factor,omitempty" tf:"factor,omitempty"`
+
+	// (String) Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+	// Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+	InitialDelay *string `json:"initialDelay,omitempty" tf:"initial_delay,omitempty"`
+
+	// (String) Upper limit for every retry delay. Matches the server default when omitted.
+	// Upper limit for every retry delay. Matches the server default when omitted.
+	MaxDelay *string `json:"maxDelay,omitempty" tf:"max_delay,omitempty"`
+}
+
+type BackoffParameters struct {
+
+	// (Number) Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+	// Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+	// +kubebuilder:validation:Optional
+	Factor *float64 `json:"factor,omitempty" tf:"factor,omitempty"`
+
+	// (String) Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+	// Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+	// +kubebuilder:validation:Optional
+	InitialDelay *string `json:"initialDelay,omitempty" tf:"initial_delay,omitempty"`
+
+	// (String) Upper limit for every retry delay. Matches the server default when omitted.
+	// Upper limit for every retry delay. Matches the server default when omitted.
+	// +kubebuilder:validation:Optional
+	MaxDelay *string `json:"maxDelay,omitempty" tf:"max_delay,omitempty"`
+}
+
 type ClusterLimitsCPUInitParameters struct {
 
 	// wide. Required when the cpu block is declared.
@@ -286,6 +347,54 @@ type ClusterLimitsCPUParameters struct {
 	// Minimum vCPUs allowed cluster-wide. Matches the server default when omitted.
 	// +kubebuilder:validation:Optional
 	MinCores *float64 `json:"minCores,omitempty" tf:"min_cores,omitempty"`
+}
+
+type StuckPodResizeReconciliationInitParameters struct {
+
+	// side value is retained. (see below for nested schema)
+	// Retry timing for unsuccessful SPR reconciliation attempts. Removing this block stops managing it; the server-side value is retained.
+	Backoff []BackoffInitParameters `json:"backoff,omitempty" tf:"backoff,omitempty"`
+
+	// (Boolean) When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+	// When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+	DisallowNodeCreation *bool `json:"disallowNodeCreation,omitempty" tf:"disallow_node_creation,omitempty"`
+
+	// (Number) Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+	// Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+	MaxNodesPerCycle *float64 `json:"maxNodesPerCycle,omitempty" tf:"max_nodes_per_cycle,omitempty"`
+}
+
+type StuckPodResizeReconciliationObservation struct {
+
+	// side value is retained. (see below for nested schema)
+	// Retry timing for unsuccessful SPR reconciliation attempts. Removing this block stops managing it; the server-side value is retained.
+	Backoff []BackoffObservation `json:"backoff,omitempty" tf:"backoff,omitempty"`
+
+	// (Boolean) When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+	// When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+	DisallowNodeCreation *bool `json:"disallowNodeCreation,omitempty" tf:"disallow_node_creation,omitempty"`
+
+	// (Number) Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+	// Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+	MaxNodesPerCycle *float64 `json:"maxNodesPerCycle,omitempty" tf:"max_nodes_per_cycle,omitempty"`
+}
+
+type StuckPodResizeReconciliationParameters struct {
+
+	// side value is retained. (see below for nested schema)
+	// Retry timing for unsuccessful SPR reconciliation attempts. Removing this block stops managing it; the server-side value is retained.
+	// +kubebuilder:validation:Optional
+	Backoff []BackoffParameters `json:"backoff,omitempty" tf:"backoff,omitempty"`
+
+	// (Boolean) When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+	// When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+	// +kubebuilder:validation:Optional
+	DisallowNodeCreation *bool `json:"disallowNodeCreation,omitempty" tf:"disallow_node_creation,omitempty"`
+
+	// (Number) Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+	// Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+	// +kubebuilder:validation:Optional
+	MaxNodesPerCycle *float64 `json:"maxNodesPerCycle,omitempty" tf:"max_nodes_per_cycle,omitempty"`
 }
 
 type UnschedulablePodsPodPinnerInitParameters struct {

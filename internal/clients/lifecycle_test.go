@@ -225,7 +225,10 @@ func TestLifecycleAcrossRestart(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				creds, _ := json.Marshal(map[string]string{"api_token": "tok", "api_url": srv.URL})
+				creds, err := json.Marshal(map[string]string{"api_token": "tok", "api_url": srv.URL})
+				if err != nil {
+					t.Fatal(err)
+				}
 				sec := &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: "creds", Namespace: "crossplane-system"}, Data: map[string][]byte{"credentials": creds}}
 				ref := &xpv2.SecretKeySelector{SecretReference: xpv2.SecretReference{Name: "creds", Namespace: "crossplane-system"}, Key: "credentials"}
 
